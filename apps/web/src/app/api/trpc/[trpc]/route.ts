@@ -37,9 +37,6 @@ const handler = async (req: NextRequest) => {
         resHeaders,
       }),
     endpoint: '/api/trpc',
-    onError() {
-      // `loggerMiddleware` already records the failure.
-    },
     req,
     router: appRouter,
   })
