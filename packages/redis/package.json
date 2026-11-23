@@ -25,6 +25,7 @@
     "typecheck": "tsrs --noEmit --emitDeclarationOnly false --fast"
   },
   "dependencies": {
+    "@acme/logging": "workspace:*",
     "@t3-oss/env-core": "catalog:t3-env",
     "ioredis": "^6.2.0",
     "zod": "catalog:"
