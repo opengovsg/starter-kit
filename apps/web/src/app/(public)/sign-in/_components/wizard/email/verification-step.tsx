@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { useRouter } from 'next/navigation'
 
@@ -34,6 +34,8 @@ export const VerificationStep = () => {
   } = useSignInWizard()
 
   const [newChallengePending, setNewChallengePending] = useState(false)
+  // isPending flips on the next render, so a second submit in this turn would also fire.
+  const verifyInFlight = useRef(false)
   const codeVerifier = getVerifier(vfnStepData?.codeChallenge ?? '') ?? ''
 
   useInterval(
@@ -53,15 +55,7 @@ export const VerificationStep = () => {
   })
 
   const verifyOtpMutation = useMutation(
-    trpc.auth.email.verifyOtp.mutationOptions({
-      onError: (error) => {
-        setError('token', { message: error.message })
-      },
-      onSuccess: () => {
-        clearVerifierMap()
-        router.refresh()
-      },
-    })
+    trpc.auth.email.verifyOtp.mutationOptions()
   )
 
   const resendOtpMutation = useMutation(
@@ -131,7 +125,24 @@ export const VerificationStep = () => {
     email: string
     token: string
   }) => {
-    verifyOtpMutation.mutate({ codeVerifier, email, token })
+    if (verifyInFlight.current) {
+      return
+    }
+
+    verifyInFlight.current = true
+    verifyOtpMutation.mutate(
+      { codeVerifier, email, token },
+      {
+        onError: (error) => {
+          verifyInFlight.current = false
+          setError('token', { message: error.message })
+        },
+        onSuccess: () => {
+          clearVerifierMap()
+          router.refresh()
+        },
+      }
+    )
   }
 
   return (
