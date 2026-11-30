@@ -21,6 +21,41 @@ const restrictProcessEnvImport = {
     "Use `import { env } from '~/env'` instead to ensure validated types.",
 }
 
+const restrictedProperties = [
+  {
+    object: 'process',
+    property: 'env',
+    message:
+      "Use `import { env } from '~/env'` instead to ensure validated types.",
+  },
+  {
+    property: 'transaction',
+    allowObjects: ['db'],
+    message:
+      'Use db.$transaction(). The Prisma-Kysely extension does not support $kysely.transaction().',
+  },
+]
+
+const routeMethods = ['route', 'routeFromHAR', 'routeWebSocket']
+
+const routeMessage = (property: string) =>
+  `Call \`page.${property}\` from helpers/network.ts. Import that stub instead of routing inline.`
+
+// Scoped to the `page`/`context` fixtures so a plain `{ route }` field passes.
+const e2eNoRoute = routeMethods.flatMap((property) =>
+  ['page', 'context'].map((object) => ({
+    object,
+    property,
+    message: routeMessage(property),
+  }))
+)
+
+// Page objects reach the page as `this.page`, which an `object` match misses.
+const e2eNoPoRoute = routeMethods.map((property) => ({
+  property,
+  message: routeMessage(property),
+}))
+
 const restrictPublicProcedure = {
   group: ['**/trpc'],
   importNames: ['publicProcedure'],
@@ -60,13 +95,32 @@ const e2eRelativeImport = {
 
 const e2eNoDb = {
   group: ['@acme/db', '@acme/db/*'],
+  allowTypeImports: true,
   message:
-    'Test files must not import @acme/db. Add a getter to helpers/<entity>.db.ts.',
+    'Import @acme/db only from helpers/<entity>.db.ts, helpers/<entity>.factory.ts, or setup/. Add a getter on the .db.ts and assert in <entity>.expect.ts.',
 }
 
 const e2eNoSignInPO = {
-  group: ['**/sign-in.po', './sign-in.po'],
+  group: [
+    '**/sign-in.po',
+    '**/sign-in.po.ts',
+    './sign-in.po',
+    './sign-in.po.ts',
+  ],
   message: 'Only auth/sign-in.e2e.ts covers the login UI.',
+}
+
+const e2eNoPageObject = {
+  group: ['**/*.po', '**/*.po.ts', './*.po', './*.po.ts'],
+  allowTypeImports: true,
+  message:
+    'Drive the screen through its fixture on `test` from ~tests/e2e/test. Register the page object in test.ts. sign-in.e2e.ts is the only test that imports one.',
+}
+
+// sign-in.e2e.ts may import its own page object, and no other.
+const e2eOnlySignInPO = {
+  ...e2eNoPageObject,
+  group: [...e2eNoPageObject.group, '!./sign-in.po', '!./sign-in.po.ts'],
 }
 
 const e2eOwnTest = {
@@ -92,21 +146,7 @@ const config = defineAcmeConfig({
       files: ['**/*.{js,ts,tsx}'],
       rules: {
         'react/jsx-no-constructed-context-values': 'off',
-        'no-restricted-properties': [
-          'error',
-          {
-            object: 'process',
-            property: 'env',
-            message:
-              "Use `import { env } from '~/env'` instead to ensure validated types.",
-          },
-          {
-            property: 'transaction',
-            allowObjects: ['db'],
-            message:
-              'Use db.$transaction(). The Prisma-Kysely extension does not support $kysely.transaction().',
-          },
-        ],
+        'no-restricted-properties': ['error', ...restrictedProperties],
         'no-restricted-imports': restrictImports(),
       },
     },
@@ -143,6 +183,7 @@ const config = defineAcmeConfig({
         ...playwrightE2eRules,
         // roleTag() returns `@role:${role}`; the plugin only accepts literals.
         'playwright/valid-test-tags': 'off',
+        'acme/e2e-filename': 'error',
         'acme/no-e2e-storage-state': 'error',
         'acme/no-e2e-late-clock-install': 'error',
         'acme/no-e2e-literal-role-tag': 'error',
@@ -150,13 +191,34 @@ const config = defineAcmeConfig({
           'error',
           { assertFunctionPatterns: ['^expect'] },
         ],
-        'no-restricted-imports': restrictImports([e2eRelativeImport]),
+        'no-restricted-imports': restrictImports([e2eRelativeImport, e2eNoDb]),
+        'no-restricted-properties': [
+          'error',
+          ...restrictedProperties,
+          ...e2eNoRoute,
+        ],
       },
     },
     {
       files: ['tests/e2e/**/*.po.ts'],
       rules: {
         'acme/require-e2e-po-expect-scan': 'error',
+        'no-restricted-properties': [
+          'error',
+          ...restrictedProperties,
+          ...e2eNoPoRoute,
+        ],
+        'no-restricted-imports': restrictImports([
+          e2eRelativeImport,
+          e2eNoDb,
+          e2eNoSignInPO,
+        ]),
+      },
+    },
+    {
+      // A SignInPO fixture would hand the login UI to every test.
+      files: ['tests/e2e/test.ts'],
+      rules: {
         'no-restricted-imports': restrictImports([
           e2eRelativeImport,
           e2eNoDb,
@@ -168,7 +230,7 @@ const config = defineAcmeConfig({
       files: ['tests/e2e/**/*.e2e.ts'],
       rules: {
         'no-restricted-imports': restrictImports(
-          [e2eRelativeImport, e2eNoDb, e2eNoSignInPO],
+          [e2eRelativeImport, e2eNoDb, e2eNoPageObject],
           [e2eOwnTest]
         ),
       },
@@ -177,7 +239,7 @@ const config = defineAcmeConfig({
       files: ['tests/e2e/auth/sign-in.e2e.ts'],
       rules: {
         'no-restricted-imports': restrictImports(
-          [e2eRelativeImport, e2eNoDb],
+          [e2eRelativeImport, e2eNoDb, e2eOnlySignInPO],
           [e2eOwnTest]
         ),
       },
@@ -185,6 +247,10 @@ const config = defineAcmeConfig({
     {
       files: ['tests/e2e/helpers/auth.ts'],
       rules: { 'acme/no-e2e-literal-role-tag': 'off' },
+    },
+    {
+      files: ['tests/e2e/helpers/network.ts'],
+      rules: { 'no-restricted-properties': ['error', ...restrictedProperties] },
     },
     {
       files: ['tests/e2e/helpers/*.db.ts', 'tests/e2e/helpers/*.factory.ts'],
@@ -199,6 +265,16 @@ const config = defineAcmeConfig({
             },
           ]
         ),
+      },
+    },
+    {
+      files: ['tests/e2e/helpers/*.db.ts'],
+      rules: { 'acme/no-e2e-db-writes': 'error' },
+    },
+    {
+      files: ['tests/e2e/setup/**'],
+      rules: {
+        'no-restricted-imports': restrictImports([e2eRelativeImport]),
       },
     },
     {
