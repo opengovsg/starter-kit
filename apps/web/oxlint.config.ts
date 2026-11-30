@@ -36,12 +36,25 @@ const restrictedProperties = [
   },
 ]
 
-const e2eNoRoute = ['route', 'routeFromHAR', 'routeWebSocket'].map(
-  (property) => ({
+const routeMethods = ['route', 'routeFromHAR', 'routeWebSocket']
+
+const routeMessage = (property: string) =>
+  `Call \`page.${property}\` from helpers/network.ts. Import that stub instead of routing inline.`
+
+// Scoped to the `page`/`context` fixtures so a plain `{ route }` field passes.
+const e2eNoRoute = routeMethods.flatMap((property) =>
+  ['page', 'context'].map((object) => ({
+    object,
     property,
-    message: `Call \`page.${property}\` from helpers/network.ts. Import that stub instead of routing inline.`,
-  })
+    message: routeMessage(property),
+  }))
 )
+
+// Page objects reach the page as `this.page`, which an `object` match misses.
+const e2eNoPoRoute = routeMethods.map((property) => ({
+  property,
+  message: routeMessage(property),
+}))
 
 const restrictPublicProcedure = {
   group: ['**/trpc'],
@@ -82,20 +95,32 @@ const e2eRelativeImport = {
 
 const e2eNoDb = {
   group: ['@acme/db', '@acme/db/*'],
+  allowTypeImports: true,
   message:
     'Import @acme/db only from helpers/<entity>.db.ts, helpers/<entity>.factory.ts, or setup/. Add a getter on the .db.ts and assert in <entity>.expect.ts.',
 }
 
 const e2eNoSignInPO = {
-  group: ['**/sign-in.po', './sign-in.po'],
+  group: [
+    '**/sign-in.po',
+    '**/sign-in.po.ts',
+    './sign-in.po',
+    './sign-in.po.ts',
+  ],
   message: 'Only auth/sign-in.e2e.ts covers the login UI.',
 }
 
 const e2eNoPageObject = {
-  group: ['**/*.po', './*.po'],
+  group: ['**/*.po', '**/*.po.ts', './*.po', './*.po.ts'],
   allowTypeImports: true,
   message:
     'Drive the screen through its fixture on `test` from ~tests/e2e/test. Register the page object in test.ts. sign-in.e2e.ts is the only test that imports one.',
+}
+
+// sign-in.e2e.ts may import its own page object, and no other.
+const e2eOnlySignInPO = {
+  ...e2eNoPageObject,
+  group: [...e2eNoPageObject.group, '!./sign-in.po', '!./sign-in.po.ts'],
 }
 
 const e2eOwnTest = {
@@ -178,6 +203,22 @@ const config = defineAcmeConfig({
       files: ['tests/e2e/**/*.po.ts'],
       rules: {
         'acme/require-e2e-po-expect-scan': 'error',
+        'no-restricted-properties': [
+          'error',
+          ...restrictedProperties,
+          ...e2eNoPoRoute,
+        ],
+        'no-restricted-imports': restrictImports([
+          e2eRelativeImport,
+          e2eNoDb,
+          e2eNoSignInPO,
+        ]),
+      },
+    },
+    {
+      // A SignInPO fixture would hand the login UI to every test.
+      files: ['tests/e2e/test.ts'],
+      rules: {
         'no-restricted-imports': restrictImports([
           e2eRelativeImport,
           e2eNoDb,
@@ -198,7 +239,7 @@ const config = defineAcmeConfig({
       files: ['tests/e2e/auth/sign-in.e2e.ts'],
       rules: {
         'no-restricted-imports': restrictImports(
-          [e2eRelativeImport, e2eNoDb],
+          [e2eRelativeImport, e2eNoDb, e2eOnlySignInPO],
           [e2eOwnTest]
         ),
       },

@@ -27,6 +27,8 @@ tester.run('no-e2e-db-writes', noE2eDbWritesRule, {
     "await db.$kysely.insertInto('User').values({}).execute()",
     "await db.$kysely.updateTable('User').set({}).execute()",
     "await db.$kysely.mergeInto('User').using('Tmp', 'a', 'b').execute()",
+    "await db.$kysely.with('c', (q) => q).deleteFrom('User').execute()",
+    "import { db as prisma } from '@acme/db'\nawait prisma.user.delete({ where: { id } })",
   ].map((code) => ({ code, errors: [{ messageId: 'write' }] })),
   valid: [
     'await db.user.findUnique({ where: { email } })',
@@ -36,6 +38,7 @@ tester.run('no-e2e-db-writes', noE2eDbWritesRule, {
     'await db.$queryRaw`select 1`',
     'await db.$queryRawUnsafe("select 1")',
     'await client.user.update({})',
+    'const seen = new Set(); seen.delete(id)',
     "await db.$kysely.selectFrom('User').selectAll().execute()",
     'const update = db.user.findUnique',
   ].map((code) => ({ code })),

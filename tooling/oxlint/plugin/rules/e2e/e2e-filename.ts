@@ -56,11 +56,11 @@ export const e2eFilenameRule = defineRule({
   meta: {
     docs: {
       description:
-        'Allow only the e2e README filenames under tests/e2e, so a misnamed test is still collected by Playwright.',
+        'Allow only the filenames the e2e README lays out under tests/e2e.',
     },
     messages: {
       suffix:
-        '`{{name}}` is not an e2e file Playwright collects or a README helper. Tests are `<feature>/<screen>.e2e.ts` (`testMatch`), page objects `<screen>.po.ts`, queries `helpers/<entity>.db.ts`, writes `helpers/<entity>.factory.ts`, assertions `helpers/<entity>.expect.ts`.',
+        '`{{name}}` does not fit the e2e README layout. Tests are `<feature>/<screen>.e2e.ts` (`testMatch`), page objects `<screen>.po.ts`, queries `helpers/<entity>.db.ts`, writes `helpers/<entity>.factory.ts`, assertions `helpers/<entity>.expect.ts`.',
     },
     type: 'problem',
   },
