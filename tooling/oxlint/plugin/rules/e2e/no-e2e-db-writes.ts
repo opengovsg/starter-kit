@@ -11,10 +11,14 @@ const WRITES = new Set([
   'createMany',
   'createManyAndReturn',
   'delete',
+  'deleteFrom',
   'deleteMany',
+  'insertInto',
+  'mergeInto',
   'update',
   'updateMany',
   'updateManyAndReturn',
+  'updateTable',
   'upsert',
 ])
 

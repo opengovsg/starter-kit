@@ -16,35 +16,25 @@ const relativeToE2e = (filename: string) => {
 }
 
 const allowed = (rel: string) => {
-  const parts = rel.split('/')
+  const [dir = '', name, ...rest] = rel.split('/')
 
-  if (parts.length === 1) {
-    return ROOT_FILES.has(parts[0] ?? '')
+  if (name === undefined) {
+    return ROOT_FILES.has(dir)
   }
 
-  if (parts.length !== 2) {
+  if (rest.length > 0) {
     return false
   }
 
-  const [dir, name] = parts
-
   if (dir === 'helpers') {
-    return (
-      name === 'auth.ts' ||
-      name === 'network.ts' ||
-      HELPER_SUFFIX.test(name ?? '')
-    )
+    return name === 'auth.ts' || name === 'network.ts' || HELPER_SUFFIX.test(name)
   }
 
   if (dir === 'setup') {
-    return (
-      name?.endsWith('.ts') === true &&
-      !name.endsWith('.e2e.ts') &&
-      !name.endsWith('.po.ts')
-    )
+    return name.endsWith('.ts') && !SCREEN_SUFFIX.test(name)
   }
 
-  return SCREEN_SUFFIX.test(name ?? '')
+  return SCREEN_SUFFIX.test(name)
 }
 
 export const e2eFilenameRule = defineRule({
@@ -53,7 +43,7 @@ export const e2eFilenameRule = defineRule({
       Program(node) {
         const rel = relativeToE2e(context.filename)
 
-        if (rel === null || rel.length === 0 || allowed(rel)) {
+        if (rel === null || allowed(rel)) {
           return
         }
 

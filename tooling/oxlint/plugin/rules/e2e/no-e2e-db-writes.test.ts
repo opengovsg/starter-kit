@@ -23,6 +23,10 @@ tester.run('no-e2e-db-writes', noE2eDbWritesRule, {
     'await db.update({})',
     "await db.user['delete']({ where: { id } })",
     'await db?.user.delete({ where: { id } })',
+    "await db.$kysely.deleteFrom('User').where('id', '=', id).execute()",
+    "await db.$kysely.insertInto('User').values({}).execute()",
+    "await db.$kysely.updateTable('User').set({}).execute()",
+    "await db.$kysely.mergeInto('User').using('Tmp', 'a', 'b').execute()",
   ].map((code) => ({ code, errors: [{ messageId: 'write' }] })),
   valid: [
     'await db.user.findUnique({ where: { email } })',
@@ -32,6 +36,7 @@ tester.run('no-e2e-db-writes', noE2eDbWritesRule, {
     'await db.$queryRaw`select 1`',
     'await db.$queryRawUnsafe("select 1")',
     'await client.user.update({})',
+    "await db.$kysely.selectFrom('User').selectAll().execute()",
     'const update = db.user.findUnique',
   ].map((code) => ({ code })),
 })

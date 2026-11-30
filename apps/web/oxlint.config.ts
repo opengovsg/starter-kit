@@ -21,6 +21,28 @@ const restrictProcessEnvImport = {
     "Use `import { env } from '~/env'` instead to ensure validated types.",
 }
 
+const restrictedProperties = [
+  {
+    object: 'process',
+    property: 'env',
+    message:
+      "Use `import { env } from '~/env'` instead to ensure validated types.",
+  },
+  {
+    property: 'transaction',
+    allowObjects: ['db'],
+    message:
+      'Use db.$transaction(). The Prisma-Kysely extension does not support $kysely.transaction().',
+  },
+]
+
+const e2eNoRoute = ['route', 'routeFromHAR', 'routeWebSocket'].map(
+  (property) => ({
+    property,
+    message: `Call \`page.${property}\` from helpers/network.ts. Import that stub instead of routing inline.`,
+  })
+)
+
 const restrictPublicProcedure = {
   group: ['**/trpc'],
   importNames: ['publicProcedure'],
@@ -71,6 +93,7 @@ const e2eNoSignInPO = {
 
 const e2eNoPageObject = {
   group: ['**/*.po', './*.po'],
+  allowTypeImports: true,
   message:
     'Drive the screen through its fixture on `test` from ~tests/e2e/test. Register the page object in test.ts. sign-in.e2e.ts is the only test that imports one.',
 }
@@ -98,21 +121,7 @@ const config = defineAcmeConfig({
       files: ['**/*.{js,ts,tsx}'],
       rules: {
         'react/jsx-no-constructed-context-values': 'off',
-        'no-restricted-properties': [
-          'error',
-          {
-            object: 'process',
-            property: 'env',
-            message:
-              "Use `import { env } from '~/env'` instead to ensure validated types.",
-          },
-          {
-            property: 'transaction',
-            allowObjects: ['db'],
-            message:
-              'Use db.$transaction(). The Prisma-Kysely extension does not support $kysely.transaction().',
-          },
-        ],
+        'no-restricted-properties': ['error', ...restrictedProperties],
         'no-restricted-imports': restrictImports(),
       },
     },
@@ -150,7 +159,6 @@ const config = defineAcmeConfig({
         // roleTag() returns `@role:${role}`; the plugin only accepts literals.
         'playwright/valid-test-tags': 'off',
         'acme/e2e-filename': 'error',
-        'acme/no-e2e-page-route': 'error',
         'acme/no-e2e-storage-state': 'error',
         'acme/no-e2e-late-clock-install': 'error',
         'acme/no-e2e-literal-role-tag': 'error',
@@ -159,6 +167,11 @@ const config = defineAcmeConfig({
           { assertFunctionPatterns: ['^expect'] },
         ],
         'no-restricted-imports': restrictImports([e2eRelativeImport, e2eNoDb]),
+        'no-restricted-properties': [
+          'error',
+          ...restrictedProperties,
+          ...e2eNoRoute,
+        ],
       },
     },
     {
@@ -196,7 +209,7 @@ const config = defineAcmeConfig({
     },
     {
       files: ['tests/e2e/helpers/network.ts'],
-      rules: { 'acme/no-e2e-page-route': 'off' },
+      rules: { 'no-restricted-properties': ['error', ...restrictedProperties] },
     },
     {
       files: ['tests/e2e/helpers/*.db.ts', 'tests/e2e/helpers/*.factory.ts'],
