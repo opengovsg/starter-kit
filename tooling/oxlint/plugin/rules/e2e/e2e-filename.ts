@@ -27,7 +27,9 @@ const allowed = (rel: string) => {
   }
 
   if (dir === 'helpers') {
-    return name === 'auth.ts' || name === 'network.ts' || HELPER_SUFFIX.test(name)
+    return (
+      name === 'auth.ts' || name === 'network.ts' || HELPER_SUFFIX.test(name)
+    )
   }
 
   if (dir === 'setup') {
