@@ -180,3 +180,48 @@ jobs:
           path: apps/web/tests/e2e/test-results
           retention-days: 7
           if-no-files-found: ignore
+
+  # Advisory sample, not a merge gate. A green run means this walk found
+  # nothing; the next walk can differ. Promote hits into Playwright e2e.
+  bombadil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup
+        uses: ./tooling/github/setup
+
+      - name: Next.js cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/web/.next/cache
+          key: ${{ runner.os }}-nextjs-bombadil-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-bombadil-
+
+      - name: Install Playwright (Chromium)
+        run: pnpm --filter @acme/web exec playwright install --with-deps chromium
+
+      - name: Generate Prisma client
+        run: pnpm --filter @acme/db exec prisma generate
+
+      - name: Build app
+        run: pnpm --filter @acme/web build-e2e
+
+      - name: Run Bombadil
+        env:
+          BOMBADIL_TIME_LIMIT: 5m
+        run: pnpm --filter @acme/web bombadil
+
+      - name: Upload Bombadil trace
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bombadil-trace-${{ github.run_id }}-${{ github.run_attempt }}
+          path: apps/web/tests/bombadil/artifacts
+          retention-days: 7
+          if-no-files-found: ignore

@@ -2,6 +2,8 @@
 
 Run with `pnpm --filter @acme/web e2e` (Docker required; containers start in globalSetup), or `e2e:ui` for UI mode. CI runs the same suite against a production build. The recommended VS Code extension (`ms-playwright.playwright`) runs and debugs single tests and picks locators.
 
+`pnpm --filter @acme/web bombadil` is a **sample**, not a ship check: Bombadil mashes the sign-in wizard for a time box (`BOMBADIL_TIME_LIMIT`, default 1m locally / 5m in CI) and checks invariants. A green run means that sample found nothing. Playwright e2e stays the merge gate. CI runs it with `continue-on-error`. Spec: `tests/bombadil/specification.ts`. Replay a trace with `pnpm exec bombadil browser inspect tests/bombadil/artifacts/trace` (or `browser test --reproduce`).
+
 ## Layout
 
 | Path | Holds |
@@ -19,6 +21,7 @@ Run with `pnpm --filter @acme/web e2e` (Docker required; containers start in glo
 | `helpers/network.ts` | `page.route` stubs for failures and external services CI can't reach. |
 | `global-setup.ts` + `setup/` | Runs once per run: start containers, reset DB, seed users. One module per job. |
 | `auth.setup.ts` | Mints one role's session cookie per `setup:<role>` project; runs only when selected tests need that role. |
+| `../bombadil/` | Advisory UI fuzzer example (`specification.ts` + Playwright harness that only starts the e2e app). |
 
 ## Rules
 

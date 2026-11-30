@@ -8,6 +8,7 @@ node_modules
 # testing
 coverage
 **/test-results
+apps/web/tests/bombadil/artifacts
 
 # next.js
 .next/

@@ -4,6 +4,7 @@ import { customAlphabet } from 'nanoid'
 
 import { hashToken } from './token-hash'
 
+import { env } from '~/env'
 import { OTP_LENGTH, OTP_PREFIX_LENGTH } from '~/validators/auth'
 
 // Alphabet space with ambiguous characters removed.
@@ -84,7 +85,7 @@ export const createAuthToken = ({
   email: string
   codeChallenge: string
 }) => {
-  const token = createVfnToken()
+  const token = env.E2E_FIXED_OTP ?? createVfnToken()
   const hashedToken = createTokenHash({ codeChallenge, email, token })
 
   return {
