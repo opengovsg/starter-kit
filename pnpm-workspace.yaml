@@ -58,7 +58,7 @@ catalogs:
     '@storybook/nextjs-vite': ^10.6.7
     eslint-plugin-storybook: ^10.6.7
     storybook: ^10.6.7
-    storybook-addon-vite-mock: ^1.1.4
+    storybook-addon-vite-mock: ^1.1.6
   t3-env:
     '@t3-oss/env-core': ^0.13.8
     '@t3-oss/env-nextjs': ^0.13.8
