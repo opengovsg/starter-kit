@@ -87,12 +87,21 @@ const wizard = extract((state) => {
     canRequestOtp: getOtp !== null && isVisible(state.window, getOtp),
     canSubmitOtp: logIn !== null && isVisible(state.window, logIn),
     otpLabel: otpFieldLabel(state.document),
+    path: state.window.location.pathname,
     prefixLabel:
       state.document
         .querySelector('[aria-label^="OTP prefix is"]')
         ?.getAttribute('aria-label') ?? null,
   }
 })
+
+const recover = () => {
+  if (wizard.current.path !== '/sign-in') {
+    return ['Wait', 'Reload', 'Back'] as const
+  }
+
+  return ['Wait', 'Reload'] as const
+}
 
 export const signInActions = weighted([
   [
@@ -106,7 +115,7 @@ export const signInActions = weighted([
         return [submitOtp(OTP)]
       }
 
-      return []
+      return recover()
     }),
   ],
   [50, defaultActions],
