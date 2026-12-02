@@ -97,6 +97,7 @@ export const EmailStep = ({ onNext }: EmailStepProps) => {
           <TextField
             size="xs"
             inputProps={{
+              'data-testid': 'sign-in-email',
               placeholder: 'e.g. jane@data.gov.sg',
             }}
             errorMessage={error?.message ?? queryError}
@@ -107,7 +108,12 @@ export const EmailStep = ({ onNext }: EmailStepProps) => {
           />
         )}
       />
-      <Button size="sm" isPending={isPending} type="submit">
+      <Button
+        size="sm"
+        isPending={isPending}
+        type="submit"
+        data-testid="sign-in-get-otp"
+      >
         Get OTP
       </Button>
     </form>

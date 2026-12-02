@@ -50,8 +50,8 @@ const OTP_SENT_TO = /Enter the OTP sent to \S+/u
 const requestOtp = registerCustomAction(
   'requestOtp',
   async (document, _window, email: string) => {
-    const input = emailInput(document)
-    const button = buttonNamed(document, 'Get OTP')
+    const input = testIdInput(document, 'sign-in-email')
+    const button = testId(document, 'sign-in-get-otp')
 
     if (input === null || button === null) {
       throw new Error('Email step is not on screen')
@@ -66,8 +66,8 @@ const requestOtp = registerCustomAction(
 const submitOtp = registerCustomAction(
   'submitOtp',
   async (document, _window, otp: string) => {
-    const input = otpInput(document)
-    const button = buttonNamed(document, 'Log in')
+    const input = testIdInput(document, 'sign-in-otp')
+    const button = testId(document, 'sign-in-log-in')
 
     if (input === null || button === null) {
       throw new Error('Verify step is not on screen')
@@ -80,8 +80,8 @@ const submitOtp = registerCustomAction(
 )
 
 const wizard = extract((state) => {
-  const getOtp = buttonNamed(state.document, 'Get OTP')
-  const logIn = buttonNamed(state.document, 'Log in')
+  const getOtp = testId(state.document, 'sign-in-get-otp')
+  const logIn = testId(state.document, 'sign-in-log-in')
 
   return {
     canRequestOtp: getOtp !== null && isVisible(state.window, getOtp),
@@ -96,15 +96,12 @@ const wizard = extract((state) => {
 
 export const signInActions = weighted([
   [
-    200,
+    1,
     actions(() => [requestOtp(EMAIL)]).when(() => wizard.current.canRequestOtp),
   ],
-  [
-    200,
-    actions(() => [submitOtp(OTP)]).when(() => wizard.current.canSubmitOtp),
-  ],
-  [50, defaultActions],
-  [10, actions(() => ['Wait', 'Reload'])],
+  [1, actions(() => [submitOtp(OTP)]).when(() => wizard.current.canSubmitOtp)],
+  [4, defaultActions],
+  [1, actions(() => ['Wait', 'Reload'])],
 ])
 
 export const verifyStepShowsEmailAndPrefix = always(() => {
@@ -129,16 +126,17 @@ const isVisible = (window: Window, element: Element) => {
   return rect.width > 0 && rect.height > 0
 }
 
-const buttonNamed = (root: Document, name: string) =>
-  [...root.querySelectorAll('button')].find(
-    (button) => button.textContent.trim() === name
-  ) ?? null
+const testId = (root: Document, id: string) => {
+  const node = root.querySelector(`[data-testid="${id}"]`)
 
-const emailInput = (root: Document) =>
-  inputForLabel(root, 'Log in with a .gov.sg or whitelisted email address')
+  return node instanceof HTMLElement ? node : null
+}
 
-const otpInput = (root: Document) =>
-  inputForLabelPrefix(root, 'Enter the OTP sent to ')
+const testIdInput = (root: Document, id: string) => {
+  const node = testId(root, id)
+
+  return node instanceof HTMLInputElement ? node : null
+}
 
 const otpFieldLabel = (root: Document) => {
   const label = [...root.querySelectorAll('label')].find((node) =>
@@ -146,40 +144,6 @@ const otpFieldLabel = (root: Document) => {
   )
 
   return label === undefined ? null : label.textContent.trim()
-}
-
-const inputForLabel = (root: Document, text: string) =>
-  inputFromLabel(
-    root,
-    [...root.querySelectorAll('label')].find(
-      (node) => node.textContent.trim() === text
-    )
-  )
-
-const inputForLabelPrefix = (root: Document, prefix: string) =>
-  inputFromLabel(
-    root,
-    [...root.querySelectorAll('label')].find((node) =>
-      node.textContent.startsWith(prefix)
-    )
-  )
-
-const inputFromLabel = (root: Document, label: Element | undefined) => {
-  if (label === undefined) {
-    return null
-  }
-
-  const id = label.getAttribute('for')
-
-  if (id !== null) {
-    const byId = root.querySelector(`#${CSS.escape(id)}`)
-
-    return byId instanceof HTMLInputElement ? byId : null
-  }
-
-  const nested = label.querySelector('input')
-
-  return nested instanceof HTMLInputElement ? nested : null
 }
 
 const setInputValue = (input: HTMLInputElement, value: string) => {

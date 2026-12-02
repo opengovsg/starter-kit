@@ -153,6 +153,7 @@ export const VerificationStep = () => {
               inputGroup: 'inline-flex',
             }}
             inputProps={{
+              'data-testid': 'sign-in-otp',
               placeholder: 'Enter your OTP here',
             }}
             startContent={
@@ -172,7 +173,12 @@ export const VerificationStep = () => {
         )}
       />
       <div className="flex flex-col gap-3">
-        <Button size="sm" isPending={verifyOtpMutation.isPending} type="submit">
+        <Button
+          size="sm"
+          isPending={verifyOtpMutation.isPending}
+          type="submit"
+          data-testid="sign-in-log-in"
+        >
           Log in
         </Button>
         {showOtpDelayMessage && (
