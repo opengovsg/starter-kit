@@ -9,14 +9,39 @@ import { defaultActions } from '@antithesishq/bombadil/browser/defaults'
 
 /**
  * `noHttpErrorCodes` is omitted because `/not-found` is an intentional 404.
- * Custom actions run in the page and cannot touch the DB.
+ * Default `noConsoleErrors` is replaced because tRPC `loggerLink` logs expected
+ * auth `BAD_REQUEST` as `console.error`. Custom actions run in the page and
+ * cannot touch the DB.
  */
 
 export {
-  noConsoleErrors,
   noUncaughtExceptions,
   noUnhandledPromiseRejections,
 } from '@antithesishq/bombadil/browser/defaults'
+
+const EXPECTED_SIGN_IN_CONSOLE_ERROR = /auth\.email\.(?:login|verifyOtp)/u
+
+const unexpectedConsoleErrors = extract((state) => {
+  const errors: string[] = []
+
+  for (const entry of state.console) {
+    if (entry.level !== 'error') {
+      continue
+    }
+
+    const message = entry.args.map((arg) => JSON.stringify(arg)).join(' ')
+
+    if (!EXPECTED_SIGN_IN_CONSOLE_ERROR.test(message)) {
+      errors.push(message)
+    }
+  }
+
+  return errors
+})
+
+export const noUnexpectedConsoleErrors = always(
+  () => unexpectedConsoleErrors.current.length === 0
+)
 
 const EMAIL = 'user@e2e.gov.sg'
 const OTP = 'ABCDEFGH'
