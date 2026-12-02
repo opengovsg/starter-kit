@@ -135,7 +135,13 @@ const testId = (root: Document, id: string) => {
 const testIdInput = (root: Document, id: string) => {
   const node = testId(root, id)
 
-  return node instanceof HTMLInputElement ? node : null
+  if (node instanceof HTMLInputElement) {
+    return node
+  }
+
+  const nested = node?.querySelector('input')
+
+  return nested instanceof HTMLInputElement ? nested : null
 }
 
 const otpFieldLabel = (root: Document) => {

@@ -96,8 +96,8 @@ export const EmailStep = ({ onNext }: EmailStepProps) => {
         render={({ field, fieldState: { error } }) => (
           <TextField
             size="xs"
+            data-testid="sign-in-email"
             inputProps={{
-              'data-testid': 'sign-in-email',
               placeholder: 'e.g. jane@data.gov.sg',
             }}
             errorMessage={error?.message ?? queryError}

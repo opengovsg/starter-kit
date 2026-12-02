@@ -148,12 +148,12 @@ export const VerificationStep = () => {
         render={({ field, fieldState: { error } }) => (
           <TextField
             size="xs"
+            data-testid="sign-in-otp"
             classNames={{
               input: 'rounded-l-none',
               inputGroup: 'inline-flex',
             }}
             inputProps={{
-              'data-testid': 'sign-in-otp',
               placeholder: 'Enter your OTP here',
             }}
             startContent={
