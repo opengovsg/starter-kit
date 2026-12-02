@@ -181,8 +181,6 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # Advisory sample, not a merge gate. A green run means this walk found
-  # nothing; the next walk can differ. Promote hits into Playwright e2e.
   bombadil:
     runs-on: ubuntu-latest
     timeout-minutes: 20

@@ -8,13 +8,8 @@ import {
 import { defaultActions } from '@antithesishq/bombadil/browser/defaults'
 
 /**
- * Example Bombadil spec: mash the email-OTP wizard and check invariants.
- *
- * This is a random sample, not a ship check. Playwright e2e owns journeys.
  * `noHttpErrorCodes` is omitted because `/not-found` is an intentional 404.
- *
- * Completing login needs `E2E_FIXED_OTP` from `.env.e2e` (same value as
- * `setKnownOtp`). Custom actions run in the page and cannot touch the DB.
+ * Custom actions run in the page and cannot touch the DB.
  */
 
 export {

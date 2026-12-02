@@ -178,18 +178,6 @@ const config = defineAcmeConfig({
     },
     ...storybookOverrides,
     {
-      files: ['tests/bombadil/specification.ts'],
-      rules: {
-        // Bombadil's `State.document` is `HTMLDocument`, which this plugin
-        // does not resolve the same way tsc's DOM lib does.
-        'typescript/no-unsafe-argument': 'off',
-        'typescript/no-unsafe-assignment': 'off',
-        'typescript/no-unsafe-call': 'off',
-        'typescript/no-unsafe-member-access': 'off',
-        'typescript/strict-boolean-expressions': 'off',
-      },
-    },
-    {
       files: ['tests/bombadil/**/*.e2e.ts'],
       jsPlugins: [...playwrightJsPlugins],
       rules: {

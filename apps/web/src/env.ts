@@ -35,7 +35,6 @@ export const env = createEnv({
    */
   server: {
     DATABASE_URL: z.url(),
-    // Set only in `.env.e2e` so Bombadil can type a known OTP. Unset in prod.
     E2E_FIXED_OTP: z.string().length(8).optional(),
     // OTP expiry time in seconds
     OTP_EXPIRY: z.coerce.number().positive().default(600),
