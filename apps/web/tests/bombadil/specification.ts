@@ -87,7 +87,6 @@ const wizard = extract((state) => {
     canRequestOtp: getOtp !== null && isVisible(state.window, getOtp),
     canSubmitOtp: logIn !== null && isVisible(state.window, logIn),
     otpLabel: otpFieldLabel(state.document),
-    path: state.window.location.pathname,
     prefixLabel:
       state.document
         .querySelector('[aria-label^="OTP prefix is"]')
@@ -95,30 +94,17 @@ const wizard = extract((state) => {
   }
 })
 
-const recover = () => {
-  if (wizard.current.path !== '/sign-in') {
-    return ['Wait', 'Reload', 'Back'] as const
-  }
-
-  return ['Wait', 'Reload'] as const
-}
-
 export const signInActions = weighted([
   [
     200,
-    actions(() => {
-      if (wizard.current.canRequestOtp) {
-        return [requestOtp(EMAIL)]
-      }
-
-      if (wizard.current.canSubmitOtp) {
-        return [submitOtp(OTP)]
-      }
-
-      return recover()
-    }),
+    actions(() => [requestOtp(EMAIL)]).when(() => wizard.current.canRequestOtp),
+  ],
+  [
+    200,
+    actions(() => [submitOtp(OTP)]).when(() => wizard.current.canSubmitOtp),
   ],
   [50, defaultActions],
+  [10, actions(() => ['Wait', 'Reload'])],
 ])
 
 export const verifyStepShowsEmailAndPrefix = always(() => {
