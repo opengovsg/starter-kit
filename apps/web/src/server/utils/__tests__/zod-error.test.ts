@@ -63,7 +63,6 @@ describe(summarizeZodError, () => {
     expect(summarizeZodError(result.error).issues[0]?.path).toBe('a.b.c.d.e')
   })
 
-  // Generated key counts and lengths. A failure shrinks to the smallest pair.
   it('keeps the real issue count, returns at most 10, and truncates each path segment', () => {
     fc.assert(
       fc.property(
