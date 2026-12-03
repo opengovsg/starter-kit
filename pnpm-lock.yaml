@@ -451,7 +451,7 @@ importers:
         specifier: 'catalog:'
         version: 4.14.0(playwright-core@1.65.1)
       '@fast-check/vitest':
-        specifier: ^0.6.1
+        specifier: catalog:fast-check
         version: 0.6.1(vitest@5.1.1)
       '@opengovsg/testcontainers':
         specifier: ^0.2.0
@@ -508,7 +508,7 @@ importers:
         specifier: 'catalog:'
         version: 11.0.0
       fast-check:
-        specifier: ^4.11.0
+        specifier: catalog:fast-check
         version: 4.11.0
       jiti:
         specifier: ^2.6.1

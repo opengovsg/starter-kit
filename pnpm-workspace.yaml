@@ -29,6 +29,9 @@ catalog:
   zod: ^4.6.7
 
 catalogs:
+  fast-check:
+    '@fast-check/vitest': ^0.6.1
+    fast-check: ^4.11.0
   next:
     '@next/env': 16.4.6
     next: 16.4.6
