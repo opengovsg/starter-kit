@@ -1,3 +1,4 @@
+import { fc, test } from '@fast-check/vitest'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
@@ -61,6 +62,38 @@ describe(summarizeZodError, () => {
 
     expect(summarizeZodError(result.error).issues[0]?.path).toBe('a.b.c.d.e')
   })
+
+  // Generated key counts and lengths. A failure shrinks to the smallest pair.
+  test.prop({
+    keyCount: fc.integer({ min: 1, max: 40 }),
+    keyLength: fc.integer({ min: 0, max: 300 }),
+  })(
+    'keeps the real issue count, returns at most 10, and truncates each path segment',
+    ({ keyCount, keyLength }) => {
+      // oxlint-disable vitest/no-standalone-expect -- test.prop is the test; the plugin only sees test() and it()
+      const keys = Array.from(
+        { length: keyCount },
+        (_, index) => `${index}_${'x'.repeat(keyLength)}`
+      )
+
+      const parsed = z
+        .record(z.string(), z.string())
+        .safeParse(Object.fromEntries(keys.map((key) => [key, 1])))
+
+      if (parsed.success) {
+        throw new Error('expected a validation error')
+      }
+
+      const summary = summarizeZodError(parsed.error)
+
+      expect(summary.issueCount).toBe(parsed.error.issues.length)
+      expect(summary.issues.length).toBeLessThanOrEqual(10)
+      expect(summary.issues.map((issue) => issue.path)).toStrictEqual(
+        keys.slice(0, summary.issues.length).map((key) => truncate(key))
+      )
+      // oxlint-enable vitest/no-standalone-expect
+    }
+  )
 })
 
 describe(flattenZodError, () => {
