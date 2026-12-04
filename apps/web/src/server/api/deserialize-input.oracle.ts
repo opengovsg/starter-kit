@@ -24,11 +24,10 @@ bare dot. The depth cap counts those segments, because each segment is one
 step of the path it copies. A Set or Map tag is rejected before that walk.
 
 For every payload with no Set or Map and at most 20 parsed segments,
-deserializeInput returns the value superjson deserializes. Decision by
-Adrian Goh (GitHub adriangohjw), 2026-12-04: a dot inside a property name
-is part of the name, not a segment. The file comment says one deep path is
-O(depth * children). A caller otherwise sees "Input is too complex" for a
-Date under a dotted name.
+deserializeInput returns the value superjson deserializes. A dot inside a
+property name is part of the name, not a segment. The file comment says one
+deep path is O(depth * children). A caller otherwise sees "Input is too
+complex" for a Date under a dotted name.
 
 For every payload whose annotations include a Set or a Map, the call throws
 BAD_REQUEST "Input must not contain a Set or Map". Commit 03ec2f0: no
@@ -407,7 +406,7 @@ oracleProperty<FieldHistory, Outcome>({
     statement:
       'For every superjson payload with no Set or Map and at most 20 parsed path segments, deserializeInput returns the value superjson deserializes.',
     authority:
-      'Decision by Adrian Goh (GitHub adriangohjw), 2026-12-04: a dot inside a property name is part of the name, not a segment. deserialize-input.ts: one deep path is O(depth * children).',
+      'A dot inside a property name is part of the name, not a segment. deserialize-input.ts: one deep path is O(depth * children).',
     limits:
       'Histories stay at or under 20 segments and do not build 10_000 annotation nodes, shared references, URL, RegExp, or Error leaves.',
   },

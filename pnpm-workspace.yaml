@@ -106,7 +106,7 @@ minimumReleaseAgeExclude:
   # We publish this scope ourselves, so the cooldown does nothing useful:
   - '@opengovsg/*'
   # Experiment only: @tanstack/oracles@0.0.1 was published 2026-12-03, inside
-  # the 24h window. Adrian approved excluding this package, and only packages
+  # the 24h window. This experiment excludes this package, and only packages
   # the install cannot proceed without. Remove after the cooldown.
   - '@tanstack/oracles'
   #
