@@ -23,6 +23,7 @@
     "vercel-build": "turbo run vercel-build"
   },
   "devDependencies": {
+    "@tanstack/oracles": "^0.0.1",
     "@turbo/gen": "^2.11.11",
     "@vitest/coverage-v8": "catalog:vitest",
     "oxfmt": "catalog:",
