@@ -21,9 +21,10 @@ const isBranch = (
 const MAX_ANNOTATION_DEPTH = 20
 const MAX_ANNOTATION_NODES = 10_000
 
-// Same segment count as superjson's parsePath. Not imported: that function
-// is not part of superjson's public exports.
-const pathSegments = (key: string, legacy: boolean): number => {
+// Same segment count as superjson's current parsePath. Not imported: that
+// function is not part of superjson's public exports.
+// ponytail: ignore meta.v. serialize() writes v: 1. Pre-v1 paths are out of scope.
+const pathSegments = (key: string): number => {
   if (!key.includes('\\')) {
     return key.split('.').length
   }
@@ -33,22 +34,15 @@ const pathSegments = (key: string, legacy: boolean): number => {
   for (let index = 0; index < key.length; index += 1) {
     const char = key[index]
 
-    if (!legacy && char === '\\') {
+    if (char === '\\') {
       const escaped = key[index + 1]
 
-      if (escaped === '\\') {
+      if (escaped === '\\' || escaped === '.') {
         index += 1
         continue
       }
 
-      if (escaped !== '.') {
-        throw new Error('invalid path')
-      }
-    }
-
-    if (char === '\\' && key[index + 1] === '.') {
-      index += 1
-      continue
+      throw new Error('invalid path')
     }
 
     if (char === '.') {
@@ -60,8 +54,7 @@ const pathSegments = (key: string, legacy: boolean): number => {
 }
 
 const annotationError = (
-  values: UntrustedAnnotation | undefined,
-  legacy: boolean
+  values: UntrustedAnnotation | undefined
 ): string | undefined => {
   let nodes = 0
 
@@ -90,7 +83,7 @@ const annotationError = (
     }
 
     for (const [key, child] of Object.entries(children)) {
-      const childDepth = depth + pathSegments(key, legacy)
+      const childDepth = depth + pathSegments(key)
 
       if (childDepth > MAX_ANNOTATION_DEPTH) {
         return 'Input is too complex'
@@ -110,8 +103,7 @@ const annotationError = (
 }
 
 export const deserializeInput = (input: SuperJSONResult) => {
-  const legacy = (input.meta?.v ?? 0) < 1
-  const reason = annotationError(input.meta?.values, legacy)
+  const reason = annotationError(input.meta?.values)
 
   if (reason !== undefined) {
     throw new TRPCError({
