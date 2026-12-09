@@ -75,6 +75,13 @@ interface Meta {
   rateLimitOptions?: RateLimiterConfig | null
 }
 
+/**
+ * 2. INITIALIZATION
+ *
+ * This is where the tRPC API is initialized, connecting the context. We also parse ZodErrors so
+ * that you get typesafety on the frontend if your procedure fails due to validation errors on the
+ * backend.
+ */
 const t = initTRPC
   .context<typeof createTRPCContext>()
   .meta<Meta>()
