@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { createTestContext } from '~tests/trpc'
 
-import { createTRPCContext, createTRPCRouter, publicProcedure } from '../trpc'
+import { createTRPCRouter, protectedProcedure } from '../trpc'
 
 /**
  * These tests drive tRPC's public fetch adapter, so they exercise the real
@@ -15,53 +15,62 @@ import { createTRPCContext, createTRPCRouter, publicProcedure } from '../trpc'
  * turns an ISO string input back into a `Date`.
  */
 const testRouter = createTRPCRouter({
-  echoDate: publicProcedure
+  echoDate: protectedProcedure
     .input(z.object({ at: z.coerce.date() }))
     .mutation(({ input }) => ({
       iso: input.at.toISOString(),
       isDate: input.at instanceof Date,
     })),
-  epoch: publicProcedure.query(() => ({ at: new Date(0) })),
+  epoch: protectedProcedure.query(() => ({ at: new Date(0) })),
 })
+
+const createContext = () => createTestContext({ session: { userId: 'test' } })
 
 const call = async (path: string, init?: RequestInit) => {
   const res = await fetchRequestHandler({
-    createContext: () =>
-      createTestContext() as unknown as Awaited<
-        ReturnType<typeof createTRPCContext>
-      >,
+    createContext,
     endpoint: '/api/trpc',
     req: new Request(`http://localhost/api/trpc/${path}`, init),
     router: testRouter,
   })
 
-  return { body: (await res.json()) as unknown, status: res.status }
+  const json: unknown = await res.json()
+
+  return { json, status: res.status }
 }
 
-const post = (path: string, input: unknown) =>
+const post = async (path: string, body: { at: string }) =>
   call(path, {
-    body: JSON.stringify(input),
+    body: JSON.stringify(body),
     headers: { 'content-type': 'application/json' },
     method: 'POST',
   })
 
+const epochResponse = z.object({
+  result: z.object({ data: z.object({ at: z.string() }) }),
+})
+
+const echoResponse = z.object({
+  result: z.object({ data: z.object({ iso: z.string(), isDate: z.boolean() }) }),
+})
+
 describe('tRPC wire format (no transformer)', () => {
   it('serializes a Date output as a plain ISO string, with no superjson envelope', async () => {
-    const { body, status } = await call('epoch')
+    const { json, status } = await call('epoch')
 
     expect(status).toBe(200)
-    expect(body).toStrictEqual({
+    expect(epochResponse.parse(json)).toStrictEqual({
       result: { data: { at: '1970-01-01T00:00:00.000Z' } },
     })
   })
 
   it('coerces an ISO string input back into a Date on the server', async () => {
-    const { body, status } = await post('echoDate', {
+    const { json, status } = await post('echoDate', {
       at: '2026-11-18T03:00:00.000Z',
     })
 
     expect(status).toBe(200)
-    expect(body).toStrictEqual({
+    expect(echoResponse.parse(json)).toStrictEqual({
       result: { data: { iso: '2026-11-18T03:00:00.000Z', isDate: true } },
     })
   })
