@@ -43,7 +43,7 @@ catalogs:
     '@prisma/client': 7.10.1
     prisma: 7.9.1
   react:
-    '@types/react': ^19.3.2
+    '@types/react': ^19.3.3
     '@types/react-dom': ^19.3.0
     react: ^19.3.1
     react-dom: ^19.3.1
