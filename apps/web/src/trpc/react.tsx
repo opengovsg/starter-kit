@@ -3,7 +3,6 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { createTRPCClient, httpLink, loggerLink } from '@trpc/client'
 import { createTRPCContext } from '@trpc/tanstack-react-query'
-import superjson from 'superjson'
 
 import { createQueryClient } from './query-client'
 
@@ -62,7 +61,6 @@ const createBrowserTrpcClient = () =>
 
           return headers
         },
-        transformer: superjson,
         url: `${getBaseUrl()}/api/trpc`,
       }),
     ],

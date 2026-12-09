@@ -1,5 +1,4 @@
 import { createTRPCMsw, httpLink } from 'msw-trpc'
-import superjson from 'superjson'
 
 import type { AppRouter } from '~/server/api/root'
 
@@ -15,8 +14,4 @@ const getBaseUrl = () => {
 
 export const trpcMsw = createTRPCMsw<AppRouter>({
   links: [httpLink({ url: `${getBaseUrl()}/api/trpc` })],
-  transformer: {
-    input: superjson,
-    output: superjson,
-  },
 })
