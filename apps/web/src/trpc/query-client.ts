@@ -6,7 +6,6 @@ import {
   QueryClient,
 } from '@tanstack/react-query'
 import { isTRPCClientError } from '@trpc/client'
-import { deserialize, serialize } from 'superjson'
 
 import { LOGIN_ROUTE, SIGN_OUT_API_ROUTE } from '~/constants'
 import { trpcHandleableErrorCodeSchema } from '~/validators/trpc'
@@ -45,7 +44,6 @@ export const createQueryClient = () =>
   new QueryClient({
     defaultOptions: {
       dehydrate: {
-        serializeData: serialize,
         shouldDehydrateQuery: (query) =>
           defaultShouldDehydrateQuery(query) ||
           query.state.status === 'pending',
@@ -56,9 +54,6 @@ export const createQueryClient = () =>
           // Next.js also automatically redacts errors for us
           // with better digests.
           false,
-      },
-      hydrate: {
-        deserializeData: deserialize,
       },
       mutations: {
         onError: (error) => {
