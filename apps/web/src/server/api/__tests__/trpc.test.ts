@@ -40,7 +40,7 @@ const call = async (path: string, init?: RequestInit) => {
 }
 
 const post = async (path: string, body: { at: string }) =>
-  call(path, {
+  await call(path, {
     body: JSON.stringify(body),
     headers: { 'content-type': 'application/json' },
     method: 'POST',
@@ -51,7 +51,9 @@ const epochResponse = z.object({
 })
 
 const echoResponse = z.object({
-  result: z.object({ data: z.object({ iso: z.string(), isDate: z.boolean() }) }),
+  result: z.object({
+    data: z.object({ iso: z.string(), isDate: z.boolean() }),
+  }),
 })
 
 describe('tRPC wire format (no transformer)', () => {
