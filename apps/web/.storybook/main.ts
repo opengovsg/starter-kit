@@ -21,7 +21,7 @@ const config: StorybookConfig = {
   ],
   features: {
     componentsManifest: true,
-    experimentalDocgenServer: true,
+    docgenServer: true,
     experimentalRSC: true,
   },
   framework: {
@@ -30,15 +30,6 @@ const config: StorybookConfig = {
   },
   staticDirs: ['../public'],
   stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
-  typescript: {
-    reactDocgen: 'react-docgen-typescript',
-    reactDocgenTypescriptOptions: {
-      propFilter: (prop) =>
-        prop.parent ? !prop.parent.fileName.includes('node_modules') : true,
-      shouldExtractLiteralValuesFromEnum: true,
-      shouldRemoveUndefinedFromOptional: true,
-    },
-  },
   async viteFinal(viteConfig) {
     // TailwindCSS is not being imported properly within Storybook, so we add the
     // TailwindCSS plugin to Vite directly here.
