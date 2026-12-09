@@ -16,21 +16,17 @@
  * so snapshot widths are consistent with the breakpoints in your app.
  */
 
-/** Type that conform to what Storybook expects for the `viewport` parameter */
+/** Shape of `parameters.viewport` for Storybook 11 essentials viewport. */
 interface StorybookViewportParameter {
-  viewports: Record<
+  options: Record<
     string,
     {
       name: string
-    } & (
-      | {
-          styles: {
-            width: string
-            height?: string
-          }
-        }
-      | number
-    )
+      styles: {
+        height: string
+        width: string
+      }
+    }
   >
 }
 
@@ -42,7 +38,7 @@ interface StorybookViewportParameter {
  * specifically for Chromatic to have a snapshot for the smallest screen size.
  */
 export const viewport = {
-  viewports: {
+  options: {
     '2xl': { name: '2xl', styles: { height: '100%', width: '1536px' } },
     lg: { name: 'lg', styles: { height: '100%', width: '1280px' } },
     md: { name: 'md', styles: { height: '100%', width: '768px' } },
@@ -52,4 +48,4 @@ export const viewport = {
   },
 } as const satisfies StorybookViewportParameter
 
-export type ViewportKey = keyof typeof viewport.viewports
+export type ViewportKey = keyof typeof viewport.options
