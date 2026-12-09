@@ -1881,17 +1881,17 @@ packages:
     resolution: {integrity: sha512-U69T3ItWHvLwGg5eJ0n3I62nWuE6ilHlmz7zM0npLBRvPRd7e6NYmg54vvRtP5mZG7kZqZCFVdsTWo7BPtBujg==}
 
   '@opengovsg/logging@0.6.0':
-    resolution: {integrity: sha512-ymw6k4UkqAyDzlj1A8SD18RxJiQ/vjJueyUrwwxKArtFn5qkUntr4QJYbDYdLiL5WGoB5A1gQQsK6ZrA/Umezw==, tarball: https://npm.pkg.github.com/download/@opengovsg/logging/0.6.0/192c94502d71480fe151d6236c1b128402dc218d}
+    resolution: {integrity: sha512-ymw6k4UkqAyDzlj1A8SD18RxJiQ/vjJueyUrwwxKArtFn5qkUntr4QJYbDYdLiL5WGoB5A1gQQsK6ZrA/Umezw==}
 
   '@opengovsg/oui-theme@0.0.63':
-    resolution: {integrity: sha512-Tn/kUK2PO14q5+lWwAUH7mb24Dj+q/DhTP4z3ZhYeKdH6pOHl6YbHOMH4MJn0W6U0yM8/Py1pBas7X9oq6maTw==, tarball: https://npm.pkg.github.com/download/@opengovsg/oui-theme/0.0.63/533ad91288dcd5f001cd84066b7240ce8f117249}
+    resolution: {integrity: sha512-Tn/kUK2PO14q5+lWwAUH7mb24Dj+q/DhTP4z3ZhYeKdH6pOHl6YbHOMH4MJn0W6U0yM8/Py1pBas7X9oq6maTw==}
     peerDependencies:
       react: '>=18'
       tailwind-variants: '>=3'
       tailwindcss: '>=4'
 
   '@opengovsg/oui@0.0.63':
-    resolution: {integrity: sha512-3NLjC+voCQ02LF753WUI8OgbyRaQcwo2EBCBwxEII/tQXGpHoaLV38dUQpxiA/ALgN2EesEUvdp487dD9GtOWg==, tarball: https://npm.pkg.github.com/download/@opengovsg/oui/0.0.63/1d1f2e85e34ad9449795ef5a5ecb1739c6934b19}
+    resolution: {integrity: sha512-3NLjC+voCQ02LF753WUI8OgbyRaQcwo2EBCBwxEII/tQXGpHoaLV38dUQpxiA/ALgN2EesEUvdp487dD9GtOWg==}
     peerDependencies:
       '@opengovsg/oui-theme': 0.0.63
       motion: '>=11.12.0 || >=12.0.0-alpha.1'
@@ -1899,7 +1899,7 @@ packages:
       react-aria-components: ^1.14.0
 
   '@opengovsg/testcontainers@0.2.0':
-    resolution: {integrity: sha512-QVkEDZmshi/ZSGBZvZUDahjCCsye2i8Ft6ftKXkS534E6qr+JXVMnT4oF2yzSZsCcv94MkTCSPVw46+NFPY3LQ==, tarball: https://npm.pkg.github.com/download/@opengovsg/testcontainers/0.2.0/0f0ed6c8f0f4952bc9fedae4cd4506776325ef9c}
+    resolution: {integrity: sha512-QVkEDZmshi/ZSGBZvZUDahjCCsye2i8Ft6ftKXkS534E6qr+JXVMnT4oF2yzSZsCcv94MkTCSPVw46+NFPY3LQ==}
     peerDependencies:
       testcontainers: ^10.0.0 || ^11.0.0 || ^12.0.0
       vitest: ^4.1.0
