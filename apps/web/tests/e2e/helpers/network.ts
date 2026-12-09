@@ -7,8 +7,6 @@ export const mockTrpcFailure = async (
 ) => {
   await page.route(`**/api/trpc/${procedure}*`, async (route) => {
     await route.fulfill({
-      // No data transformer, so tRPC errors are plain JSON with no { json }
-      // envelope.
       body: JSON.stringify({
         error: {
           code: -32_603,

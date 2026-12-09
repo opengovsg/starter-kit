@@ -75,19 +75,6 @@ interface Meta {
   rateLimitOptions?: RateLimiterConfig | null
 }
 
-/**
- * 2. INITIALIZATION
- *
- * This is where the tRPC API is initialized, connecting the context. We also parse ZodErrors so
- * that you get typesafety on the frontend if your procedure fails due to validation errors on the
- * backend.
- *
- * No data transformer is configured, so requests and responses are plain JSON. A `Date` returned
- * from a procedure arrives on the client as an ISO 8601 string. For `Date` inputs, use
- * `z.coerce.date()` so ISO strings are accepted. We removed superjson because its deserializer
- * walks client-supplied metadata before auth or validation, and some payload shapes make that
- * quadratic (a request-based DoS).
- */
 const t = initTRPC
   .context<typeof createTRPCContext>()
   .meta<Meta>()

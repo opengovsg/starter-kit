@@ -5,15 +5,6 @@ import { createTestContext } from '~tests/trpc'
 
 import { createTRPCRouter, protectedProcedure } from '../trpc'
 
-/**
- * These tests drive tRPC's public fetch adapter, so they exercise the real
- * request parsing and response serialization path. A `createCaller` would
- * bypass serialization and prove nothing about the wire format.
- *
- * With no data transformer the wire is plain JSON: a `Date` output is an ISO
- * string, input carries no { json, meta } envelope, and `z.coerce.date()`
- * turns an ISO string input back into a `Date`.
- */
 const testRouter = createTRPCRouter({
   echoDate: protectedProcedure
     .input(z.object({ at: z.coerce.date() }))

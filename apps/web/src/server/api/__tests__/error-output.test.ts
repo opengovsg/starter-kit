@@ -48,8 +48,6 @@ const fetchProcedure = async (
     createContext: context,
     endpoint: '/api/trpc',
     req: new Request(`http://localhost/api/trpc/${path}`, {
-      // No data transformer, so the input is sent as plain JSON with no
-      // { json, meta } envelope.
       body: JSON.stringify(input),
       headers: { 'content-type': 'application/json' },
       method: 'POST',
