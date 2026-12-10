@@ -1,7 +1,9 @@
+import { TRPCError } from '@trpc/server'
 import { z } from 'zod'
 
 import { createTRPCRouter, publicProcedure } from '../../trpc'
 
+import type { OtpVerifyResult } from '~/server/modules/auth/auth.service'
 import { emailLogin, emailVerifyOtp } from '~/server/modules/auth/auth.service'
 import { loginUserByEmail } from '~/server/modules/user/user.service'
 import {
@@ -9,6 +11,29 @@ import {
   emailVerifyOtpSchema,
   OTP_PREFIX_LENGTH,
 } from '~/validators/auth'
+
+const INVALID_OR_EXPIRED_ERROR = {
+  code: 'BAD_REQUEST',
+  message: 'Token is invalid or has expired. Please request a new OTP.',
+} as const
+
+/** tRPC error mapping for each failed OTP verification outcome. */
+export const OTP_VERIFY_ERRORS: Record<
+  Exclude<OtpVerifyResult, 'verified'>,
+  { code: 'BAD_REQUEST' | 'TOO_MANY_REQUESTS'; message: string }
+> = {
+  expired: INVALID_OR_EXPIRED_ERROR,
+  invalid: INVALID_OR_EXPIRED_ERROR,
+  locked: {
+    code: 'TOO_MANY_REQUESTS',
+    message: 'Wrong OTP was entered too many times. Please request a new OTP.',
+  },
+  reused: {
+    code: 'BAD_REQUEST',
+    message:
+      'Wrong OTP entered or OTP already used, make sure to use the OTP that corresponds to the 3 character prefix.',
+  },
+}
 
 export const emailAuthRouter = createTRPCRouter({
   // Rate limiting for auth endpoints is handled by the default rate limit middleware.
@@ -22,20 +47,37 @@ export const emailAuthRouter = createTRPCRouter({
     )
     .mutation(async ({ input: { email, codeChallenge } }) => {
       // returnedEmail may differ from input email
-      const { email: returnedEmail, otpPrefix } = await emailLogin({
+      const sent = await emailLogin({
         codeChallenge,
         email,
       })
 
+      if (sent.status !== 'sent') {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Please refresh and try again.',
+        })
+      }
+
       return {
-        email: returnedEmail,
-        otpPrefix,
+        email: sent.email,
+        otpPrefix: sent.otpPrefix,
       }
     }),
   verifyOtp: publicProcedure
     .input(emailVerifyOtpSchema)
     .mutation(async ({ input: { email, token, codeVerifier }, ctx }) => {
-      await emailVerifyOtp({ codeVerifier, email, logger: ctx.logger, token })
+      const verified = await emailVerifyOtp({
+        codeVerifier,
+        email,
+        logger: ctx.logger,
+        token,
+      })
+
+      if (verified !== 'verified') {
+        throw new TRPCError(OTP_VERIFY_ERRORS[verified])
+      }
+
       const user = await loginUserByEmail(email, ctx.logger)
       const sessionId = crypto.randomUUID()
       ctx.session.userId = user.id
