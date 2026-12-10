@@ -21,6 +21,16 @@ import {
 const mockedMailService = mock(mailService)
 const logger = mockDeep<Logger>()
 
+const OTP_IN_EMAIL_REGEX = /<b>(?<otp>.+?)<\/b>/u
+
+// emailLogin never returns the OTP, so read it from the sent email body
+const loginAndGetOtp = async (params: Parameters<typeof emailLogin>[0]) => {
+  await emailLogin(params)
+  const body = mockedMailService.sendMail.mock.lastCall?.[0].body ?? ''
+
+  return OTP_IN_EMAIL_REGEX.exec(body)?.groups?.otp ?? ''
+}
+
 const INVALID_OR_EXPIRED_MESSAGE = 'Token is invalid or has expired'
 
 const WRONG_OTP_OR_REUSED_MESSAGE =
@@ -41,7 +51,6 @@ describe('auth.service', () => {
       expect(result).toStrictEqual({
         email,
         otpPrefix: expect.any(String),
-        token: expect.any(String),
       })
 
       // Verify token was created in database with vfnIdentifier
@@ -110,7 +119,7 @@ describe('auth.service', () => {
       const codeChallenge = ssCreatePkceChallenge(codeVerifier)
 
       // Create a verification token
-      const { token } = await emailLogin({ codeChallenge, email })
+      const token = await loginAndGetOtp({ codeChallenge, email })
 
       await emailVerifyOtp({ codeVerifier, email, logger, token })
 
@@ -131,7 +140,7 @@ describe('auth.service', () => {
       const codeChallenge = ssCreatePkceChallenge(correctVerifier)
 
       // Create a verification token
-      const { token } = await emailLogin({ codeChallenge, email })
+      const token = await loginAndGetOtp({ codeChallenge, email })
 
       // Should throw
       await expect(
@@ -272,7 +281,7 @@ describe('auth.service', () => {
       const email = 'test@example.com'
       const codeVerifier = ssCreatePkceVerifier()
       const codeChallenge = ssCreatePkceChallenge(codeVerifier)
-      const { token } = await emailLogin({ codeChallenge, email })
+      const token = await loginAndGetOtp({ codeChallenge, email })
 
       await emailVerifyOtp({ codeVerifier, email, logger, token })
 
@@ -293,7 +302,7 @@ describe('auth.service', () => {
       const email = 'test@example.com'
       const codeVerifier = ssCreatePkceVerifier()
       const codeChallenge = ssCreatePkceChallenge(codeVerifier)
-      const { token } = await emailLogin({ codeChallenge, email })
+      const token = await loginAndGetOtp({ codeChallenge, email })
 
       // First verification succeeds
       await expect(

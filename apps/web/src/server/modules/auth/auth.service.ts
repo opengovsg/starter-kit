@@ -77,7 +77,6 @@ export const emailLogin = async ({
   return {
     email,
     otpPrefix,
-    token,
   }
 }
 
