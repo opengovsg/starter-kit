@@ -37,6 +37,7 @@ model User {
   email    String    @unique
   image    String?
   accounts Account[]
+  sessions Session[]
 
   lastLogin DateTime? @db.Timestamptz(3)
 }
@@ -50,5 +51,16 @@ model Account {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  // SHA-256 (base64url) of the raw session id; the raw id lives only in the sealed cookie.
+  id        String   @id
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime @db.Timestamptz(3)
+
   @@index([userId])
 }

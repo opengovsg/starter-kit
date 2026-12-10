@@ -1,12 +1,16 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { resetTables } from '~tests/db/utils'
-import { createTestCaller, createTestContext } from '~tests/trpc'
+import {
+  createTestCaller,
+  createTestContext,
+  createTestSession,
+} from '~tests/trpc'
 
 import { db } from '@acme/db'
 
 describe('meRouter', () => {
   beforeEach(async () => {
-    await resetTables(['User', 'Account'])
+    await resetTables(['User', 'Account', 'Session'])
   })
 
   describe('get', () => {
@@ -30,7 +34,10 @@ describe('meRouter', () => {
         select: { id: true },
       })
 
-      const ctx = createTestContext({ session: { userId: testUser.id } })
+      const ctx = createTestContext({
+        session: await createTestSession(testUser.id),
+      })
+
       const caller = createTestCaller(ctx)
       const result = await caller.me.get()
 
@@ -40,17 +47,6 @@ describe('meRouter', () => {
         image: null,
         name: 'Test User',
       })
-    })
-
-    it('should return null when authenticated user does not exist in database', async () => {
-      const ctx = createTestContext({
-        session: { userId: 'non-existent-user-id' },
-      })
-
-      const caller = createTestCaller(ctx)
-      const result = await caller.me.get()
-
-      expect(result).toBeNull()
     })
 
     it('should return correct user when multiple users exist', async () => {
@@ -72,7 +68,10 @@ describe('meRouter', () => {
       })
 
       // Authenticate as user2
-      const ctx = createTestContext({ session: { userId: user2.id } })
+      const ctx = createTestContext({
+        session: await createTestSession(user2.id),
+      })
+
       const caller = createTestCaller(ctx)
       const result = await caller.me.get()
 

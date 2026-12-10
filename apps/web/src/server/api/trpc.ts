@@ -17,7 +17,8 @@ import {
   createRateLimitFingerprint,
 } from '../modules/rate-limit/rate-limit.service'
 import type { RateLimiterConfig } from '../modules/rate-limit/types'
-import { getSession } from '../session'
+import { getAuthedSession, getSession } from '../session'
+import { hashSessionId } from '../session-options'
 import { extractIpAddress } from '../utils/request'
 import {
   flattenZodError,
@@ -159,7 +160,11 @@ const loggerMiddleware = t.middleware(async ({ ctx, next, path }) => {
   const logger = createLogger({
     headers: ctx.headers,
     path,
-    sessionId: ctx.session.sessionId,
+    // Log the hashed id: the raw one is a bearer secret.
+    sessionId:
+      ctx.session.sessionId === undefined
+        ? undefined
+        : hashSessionId(ctx.session.sessionId),
     userId: ctx.session.userId,
   }).scope({ action: 'request' })
 
@@ -265,14 +270,16 @@ const rateLimitMiddleware = t.middleware(async ({ ctx, next, meta, path }) => {
 })
 
 const authMiddleware = t.middleware(async ({ ctx, next }) => {
-  if (ctx.session.userId === undefined || ctx.session.userId === '') {
+  const authed = await getAuthedSession(ctx.session)
+
+  if (authed === null) {
     throw new TRPCError({ code: 'UNAUTHORIZED' })
   }
 
   return await next({
     ctx: {
-      // infers the `session` as non-nullable
-      session: { ...ctx.session, userId: ctx.session.userId },
+      // userId comes from the session row, never from the cookie
+      session: { ...ctx.session, userId: authed.userId },
     },
   })
 })

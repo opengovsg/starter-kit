@@ -1,10 +1,9 @@
 import { redirect } from 'next/navigation'
 
 import { LOGIN_ROUTE } from '~/constants'
-import { getSession } from '~/server/session'
+import { destroySession, getSession } from '~/server/session'
 
 export const POST = async () => {
-  const session = await getSession()
-  session.destroy()
+  await destroySession(await getSession())
   redirect(LOGIN_ROUTE)
 }

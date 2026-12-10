@@ -1,11 +1,14 @@
 import { createTRPCRouter, publicProcedure } from '../../trpc'
 import { emailAuthRouter } from './auth.email.router'
 
+import { destroySession } from '~/server/session'
+import { hashSessionId } from '~/server/session-options'
+
 export const authRouter = createTRPCRouter({
   email: emailAuthRouter,
-  logout: publicProcedure.mutation(({ ctx }) => {
+  logout: publicProcedure.mutation(async ({ ctx }) => {
     const { sessionId, userId } = ctx.session
-    ctx.session.destroy()
+    await destroySession(ctx.session)
 
     if (
       sessionId !== undefined &&
@@ -15,7 +18,7 @@ export const authRouter = createTRPCRouter({
     ) {
       ctx.logger.audit.authn.sessionTerminated({
         reason: 'logout',
-        sessionId,
+        sessionId: hashSessionId(sessionId),
         userId,
       })
     }

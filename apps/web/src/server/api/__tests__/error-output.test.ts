@@ -1,9 +1,12 @@
+import { randomUUID } from 'node:crypto'
+
 import { TRPCError } from '@trpc/server'
 import { fetchRequestHandler } from '@trpc/server/adapters/fetch'
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { createTestContext } from '~tests/trpc'
+import { createTestContext, createTestSession } from '~tests/trpc'
 
+import { db } from '@acme/db'
 import { createBaseLogger } from '@acme/logging'
 
 import { createTRPCRouter, protectedProcedure } from '../trpc'
@@ -37,7 +40,14 @@ const testRouter = createTRPCRouter({
     .mutation(() => 'ok'),
 })
 
-const createContext = () => createTestContext({ session: { userId: 'user' } })
+const createContext = async () => {
+  const user = await db.user.create({
+    data: { email: `${randomUUID()}@example.com` },
+    select: { id: true },
+  })
+
+  return createTestContext({ session: await createTestSession(user.id) })
+}
 
 const fetchProcedure = async (
   path: string,
