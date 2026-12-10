@@ -43,7 +43,7 @@ catalogs:
     '@prisma/client': 7.10.1
     prisma: 7.9.1
   react:
-    '@types/react': ^19.3.0
+    '@types/react': ^19.3.3
     '@types/react-dom': ^19.3.0
     react: ^19.3.1
     react-dom: ^19.3.1
@@ -51,14 +51,14 @@ catalogs:
     '@tanstack/react-query': ^5.108.0
     '@tanstack/react-query-devtools': ^5.107.1
   storybook10:
-    '@storybook/addon-a11y': ^10.6.7
-    '@storybook/addon-docs': ^10.6.7
-    '@storybook/addon-mcp': ^10.6.7
-    '@storybook/addon-vitest': ^10.6.7
-    '@storybook/nextjs-vite': ^10.6.7
-    eslint-plugin-storybook: ^10.6.7
-    storybook: ^10.6.7
-    storybook-addon-vite-mock: ^1.1.4
+    '@storybook/addon-a11y': ^11.0.0
+    '@storybook/addon-docs': ^11.0.0
+    '@storybook/addon-mcp': ^11.0.0
+    '@storybook/addon-vitest': ^11.0.0
+    '@storybook/nextjs-vite': ^11.0.0
+    eslint-plugin-storybook: ^11.0.0
+    storybook: ^11.0.0
+    storybook-addon-vite-mock: ^1.1.6
   t3-env:
     '@t3-oss/env-core': ^0.13.8
     '@t3-oss/env-nextjs': ^0.13.8
