@@ -145,7 +145,7 @@ describe('auth.service', () => {
       // Should throw
       await expect(
         emailVerifyOtp({ codeVerifier: wrongVerifier, email, logger, token })
-      ).resolves.toStrictEqual({ status: 'reused' })
+      ).resolves.toBe('reused')
     })
 
     it('should throw error for non-existent codeChallenge', async () => {
@@ -155,7 +155,7 @@ describe('auth.service', () => {
 
       await expect(
         emailVerifyOtp({ codeVerifier, email, logger, token })
-      ).resolves.toStrictEqual({ status: 'reused' })
+      ).resolves.toBe('reused')
     })
 
     it('should reject a wrong OTP with wrong codeVerifier', async () => {
@@ -178,7 +178,7 @@ describe('auth.service', () => {
           logger,
           token: wrongToken,
         })
-      ).resolves.toStrictEqual({ status: 'reused' })
+      ).resolves.toBe('reused')
     })
 
     it('should reject a wrong OTP with correct codeVerifier', async () => {
@@ -190,7 +190,7 @@ describe('auth.service', () => {
       await emailLogin({ codeChallenge, email })
       await expect(
         emailVerifyOtp({ codeVerifier, email, logger, token: wrongToken })
-      ).resolves.toStrictEqual({ status: 'invalid' })
+      ).resolves.toBe('invalid')
     })
 
     it('should reject an expired OTP with correct codeVerifier', async () => {
@@ -221,7 +221,7 @@ describe('auth.service', () => {
 
       await expect(
         emailVerifyOtp({ codeVerifier, email, logger, token })
-      ).resolves.toStrictEqual({ status: 'expired' })
+      ).resolves.toBe('expired')
     })
 
     it('should increment attempts on each verification try', async () => {
@@ -237,7 +237,7 @@ describe('auth.service', () => {
       const verifyAndAssertAttempts = async (attempt: number) => {
         await expect(
           emailVerifyOtp({ codeVerifier, email, logger, token: wrongToken })
-        ).resolves.toStrictEqual({ status: 'invalid' })
+        ).resolves.toBe('invalid')
 
         const verificationToken = await db.verificationToken.findUnique({
           where: { identifier },
@@ -262,7 +262,7 @@ describe('auth.service', () => {
       const verifyWrongOtp = async () => {
         await expect(
           emailVerifyOtp({ codeVerifier, email, logger, token })
-        ).resolves.toStrictEqual({ status: 'invalid' })
+        ).resolves.toBe('invalid')
       }
 
       await verifyWrongOtp()
@@ -273,7 +273,7 @@ describe('auth.service', () => {
 
       await expect(
         emailVerifyOtp({ codeVerifier, email, logger, token })
-      ).resolves.toStrictEqual({ attempts: 6, status: 'locked' })
+      ).resolves.toBe('locked')
     })
 
     it('should delete verification token after successful verification', async () => {
@@ -305,12 +305,12 @@ describe('auth.service', () => {
 
       await expect(
         emailVerifyOtp({ codeVerifier, email, logger, token })
-      ).resolves.toStrictEqual({ status: 'verified' })
+      ).resolves.toBe('verified')
 
       // Second verification with same token should fail
       await expect(
         emailVerifyOtp({ codeVerifier, email, logger, token })
-      ).resolves.toStrictEqual({ status: 'reused' })
+      ).resolves.toBe('reused')
     })
   })
 })

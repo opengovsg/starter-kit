@@ -12,49 +12,27 @@ import {
   OTP_PREFIX_LENGTH,
 } from '~/validators/auth'
 
-/** tRPC error for a duplicate login challenge. */
-export const emailLoginError = (): TRPCError =>
-  new TRPCError({
+const INVALID_OR_EXPIRED_ERROR = {
+  code: 'BAD_REQUEST',
+  message: 'Token is invalid or has expired. Please request a new OTP.',
+} as const
+
+/** tRPC error mapping for each failed OTP verification outcome. */
+export const OTP_VERIFY_ERRORS: Record<
+  Exclude<OtpVerifyResult, 'verified'>,
+  { code: 'BAD_REQUEST' | 'TOO_MANY_REQUESTS'; message: string }
+> = {
+  expired: INVALID_OR_EXPIRED_ERROR,
+  invalid: INVALID_OR_EXPIRED_ERROR,
+  locked: {
+    code: 'TOO_MANY_REQUESTS',
+    message: 'Wrong OTP was entered too many times. Please request a new OTP.',
+  },
+  reused: {
     code: 'BAD_REQUEST',
-    message: 'Please refresh and try again.',
-  })
-
-/** tRPC error for a failed OTP check. */
-export const otpVerifyError = (
-  result: Exclude<OtpVerifyResult, { status: 'verified' }>
-): TRPCError => {
-  switch (result.status) {
-    case 'locked': {
-      return new TRPCError({
-        code: 'TOO_MANY_REQUESTS',
-        message:
-          'Wrong OTP was entered too many times. Please request a new OTP.',
-      })
-    }
-
-    case 'expired':
-    case 'invalid':
-    case 'consumed': {
-      return new TRPCError({
-        code: 'BAD_REQUEST',
-        message: 'Token is invalid or has expired. Please request a new OTP.',
-      })
-    }
-
-    case 'reused': {
-      return new TRPCError({
-        code: 'BAD_REQUEST',
-        message:
-          'Wrong OTP entered or OTP already used, make sure to use the OTP that corresponds to the 3 character prefix.',
-      })
-    }
-
-    default: {
-      const unreachable: never = result
-
-      return unreachable
-    }
-  }
+    message:
+      'Wrong OTP entered or OTP already used, make sure to use the OTP that corresponds to the 3 character prefix.',
+  },
 }
 
 export const emailAuthRouter = createTRPCRouter({
@@ -75,7 +53,10 @@ export const emailAuthRouter = createTRPCRouter({
       })
 
       if (sent.status !== 'sent') {
-        throw emailLoginError()
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Please refresh and try again.',
+        })
       }
 
       return {
@@ -93,8 +74,8 @@ export const emailAuthRouter = createTRPCRouter({
         token,
       })
 
-      if (verified.status !== 'verified') {
-        throw otpVerifyError(verified)
+      if (verified !== 'verified') {
+        throw new TRPCError(OTP_VERIFY_ERRORS[verified])
       }
 
       const user = await loginUserByEmail(email, ctx.logger)

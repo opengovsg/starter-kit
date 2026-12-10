@@ -18,11 +18,7 @@ import { env } from '~/env'
 import { ssCreatePkceChallenge } from '~/lib/pkce/server-pkce'
 import { getBaseUrl } from '~/utils/get-base-url'
 
-/**
- * Domain outcome of requesting an email OTP.
- * `token` stays on the server result so the mailer can send it. The tRPC
- * procedure returns only `email` and `otpPrefix`.
- */
+/** Domain outcome of requesting an email OTP. */
 export type EmailLoginResult =
   | {
       status: 'sent'
@@ -34,12 +30,11 @@ export type EmailLoginResult =
 
 /** Domain outcome of checking an email OTP. */
 export type OtpVerifyResult =
-  | { status: 'verified' }
-  | { status: 'locked'; attempts: number }
-  | { status: 'expired' }
-  | { status: 'invalid' }
-  | { status: 'reused' }
-  | { status: 'consumed' }
+  | 'verified'
+  | 'locked'
+  | 'expired'
+  | 'invalid'
+  | 'reused'
 
 export const emailLogin = async ({
   email,
@@ -136,7 +131,7 @@ export const emailVerifyOtp = async ({
         username: email,
       })
 
-      return { attempts: hashedToken.attempts, status: 'locked' }
+      return 'locked'
     }
 
     // Expired
@@ -154,7 +149,7 @@ export const emailVerifyOtp = async ({
         username: email,
       })
 
-      return { status: hasExpired ? 'expired' : 'invalid' }
+      return hasExpired ? 'expired' : 'invalid'
     }
 
     // NOTE: You can also use `kysely` for your queries
@@ -168,10 +163,10 @@ export const emailVerifyOtp = async ({
       .executeTakeFirst()
 
     if (deleted === undefined) {
-      return { status: 'consumed' }
+      return 'invalid'
     }
 
-    return { status: 'verified' }
+    return 'verified'
   } catch (error) {
     // see error code here: https://www.prisma.io/docs/orm/reference/error-reference#p2025
     if (
@@ -185,7 +180,7 @@ export const emailVerifyOtp = async ({
         tokenId: codeChallenge,
       })
 
-      return { status: 'reused' }
+      return 'reused'
     }
 
     throw error
