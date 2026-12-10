@@ -189,7 +189,7 @@ describe('auth.service', () => {
       const codeVerifier = ssCreatePkceVerifier()
       const codeChallenge = ssCreatePkceChallenge(codeVerifier)
 
-      const { token, hashedToken } = createAuthToken({
+      const { token, hashedToken } = await createAuthToken({
         codeChallenge,
         email,
       })

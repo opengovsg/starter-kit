@@ -27,7 +27,7 @@ export const emailLogin = async ({
   codeChallenge: string
 }) => {
   const identifier = createVfnIdentifier({ codeChallenge, email })
-  const { token, hashedToken } = createAuthToken({ codeChallenge, email })
+  const { token, hashedToken } = await createAuthToken({ codeChallenge, email })
 
   let issuedAt: Date
 
@@ -128,7 +128,12 @@ export const emailVerifyOtp = async ({
 
     if (
       hasExpired ||
-      !isValidToken({ codeChallenge, email, hash: hashedToken.token, token })
+      !(await isValidToken({
+        codeChallenge,
+        email,
+        hash: hashedToken.token,
+        token,
+      }))
     ) {
       logger.audit.authn.loginFailed({
         attemptCount: hashedToken.attempts,

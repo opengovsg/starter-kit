@@ -13,7 +13,7 @@ export const setKnownOtp = async (email: string) => {
   })
 
   await db.verificationToken.update({
-    data: { token: hashToken(otp, identifier) },
+    data: { token: await hashToken(otp, identifier) },
     where: { identifier },
   })
 

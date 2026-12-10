@@ -27,7 +27,7 @@ export const createVfnIdentifier = ({
   // Use a JSON stringified array to avoid ambiguity, avoids string concatenation issues
   JSON.stringify([email, codeChallenge])
 
-const createTokenHash = ({
+const createTokenHash = async ({
   token,
   email,
   codeChallenge,
@@ -40,11 +40,11 @@ const createTokenHash = ({
   const identifier = createVfnIdentifier({ codeChallenge, email })
 
   // in theory we should generate a unique salt per entry, but this is sufficient for OTPs
-  return hashToken(token, identifier)
+  return await hashToken(token, identifier)
 }
 
 // extracted for testing
-export const isValidToken = ({
+export const isValidToken = async ({
   token,
   email,
   hash,
@@ -59,7 +59,7 @@ export const isValidToken = ({
     const storedBuffer = Buffer.from(hash)
 
     const submittedBuffer = Buffer.from(
-      createTokenHash({ codeChallenge, email, token })
+      await createTokenHash({ codeChallenge, email, token })
     )
 
     if (storedBuffer.length !== submittedBuffer.length) {
@@ -77,7 +77,7 @@ export const isValidToken = ({
 }
 
 // extracted for testing
-export const createAuthToken = ({
+export const createAuthToken = async ({
   email,
   codeChallenge,
 }: {
@@ -85,7 +85,7 @@ export const createAuthToken = ({
   codeChallenge: string
 }) => {
   const token = createVfnToken()
-  const hashedToken = createTokenHash({ codeChallenge, email, token })
+  const hashedToken = await createTokenHash({ codeChallenge, email, token })
 
   return {
     hashedToken,
