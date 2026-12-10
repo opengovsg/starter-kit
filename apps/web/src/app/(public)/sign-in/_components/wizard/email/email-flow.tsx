@@ -1,24 +1,26 @@
 'use client'
 
-import type { VfnStepData } from '../context'
-import { useSignInWizard } from '../context'
 import { EmailStep } from './email-step'
+import { EmailWizard } from './email-wizard.context'
+import { isVerifySnapshot } from './email-wizard.machine'
 import { VerificationStep } from './verification-step'
 
 export const EmailFlow = () => {
-  const { setVfnStepData, vfnStepData } = useSignInWizard()
+  const actorRef = EmailWizard.useActorRef()
 
-  const handleOnSuccessEmail = ({
-    email,
-    otpPrefix,
-    codeChallenge,
-  }: VfnStepData) => {
-    setVfnStepData({ codeChallenge, email, otpPrefix })
+  const vfnStepData = EmailWizard.useSelector((state) =>
+    isVerifySnapshot(state) ? state.context.vfnStepData : undefined
+  )
+
+  if (vfnStepData !== undefined) {
+    return <VerificationStep vfnStepData={vfnStepData} />
   }
 
-  if (vfnStepData?.email !== undefined && vfnStepData.email !== '') {
-    return <VerificationStep />
-  }
-
-  return <EmailStep onNext={handleOnSuccessEmail} />
+  return (
+    <EmailStep
+      onNext={(data) => {
+        actorRef.send({ data, type: 'OTP_SENT' })
+      }}
+    />
+  )
 }
