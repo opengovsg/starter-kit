@@ -6,7 +6,7 @@ import { VersionCheckWrapper } from '../_components/version-check-wrapper'
 import { AuthedNavbar } from './_components/authed-navbar'
 
 import { LOGIN_ROUTE } from '~/constants'
-import { getSession } from '~/server/session'
+import { getAuthedSession } from '~/server/session'
 import { HydrateClient, prefetch, trpc } from '~/trpc/server'
 import type { DynamicLayoutProps } from '~/types/nextjs'
 
@@ -15,9 +15,7 @@ const AuthedLayout = async ({ children }: DynamicLayoutProps) => {
   // It is NOT secure. You can access a page data bypassing a layout call. It's not trivial but it can be done.
   // Always put your auth call as close to the actual data call as possible, ideally right before access.
 
-  const session = await getSession()
-
-  if (session.userId === undefined || session.userId === '') {
+  if ((await getAuthedSession()) === null) {
     redirect(LOGIN_ROUTE)
   }
 

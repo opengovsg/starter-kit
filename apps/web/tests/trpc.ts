@@ -1,11 +1,15 @@
+import { randomBytes } from 'node:crypto'
+
 import type { IronSession } from 'iron-session'
 import { vi } from 'vitest'
 
+import { db } from '@acme/db'
 import { createBaseLogger } from '@acme/logging'
 
 import { appRouter } from '~/server/api/root'
 import { createCallerFactory } from '~/server/api/trpc'
 import type { SessionData } from '~/server/session-options'
+import { hashSessionId } from '~/server/session-options'
 
 const testLogger = createBaseLogger({
   clientIp: null,
@@ -40,6 +44,21 @@ export const createTestContext = ({
   resHeaders: new Headers(),
   session: createMockSession(session),
 })
+
+/**
+ * Inserts a Session row for the user and returns the matching cookie data.
+ */
+export const createTestSession = async (
+  userId: string,
+  expiresAt = new Date(Date.now() + 60_000)
+): Promise<SessionData> => {
+  const sessionId = randomBytes(32).toString('base64url')
+  await db.session.create({
+    data: { expiresAt, id: hashSessionId(sessionId), userId },
+  })
+
+  return { sessionId, userId }
+}
 
 /**
  * Create a test caller for tRPC procedures.

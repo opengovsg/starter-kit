@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
@@ -9,7 +9,7 @@ import { storageStateFor, TEST_EMAILS } from '~tests/e2e/helpers/auth'
 import { db } from '@acme/db'
 
 import type { SessionData } from '~/server/session-options'
-import { sessionOptions } from '~/server/session-options'
+import { hashSessionId, sessionOptions } from '~/server/session-options'
 
 export const mintStorageState = async ({
   role,
@@ -23,7 +23,17 @@ export const mintStorageState = async ({
     where: { email: TEST_EMAILS[role] },
   })
 
-  const session: SessionData = { sessionId: randomUUID(), userId: user.id }
+  const sessionId = randomBytes(32).toString('base64url')
+
+  await db.session.create({
+    data: {
+      expiresAt: new Date(Date.now() + sessionOptions.ttl * 1000),
+      id: hashSessionId(sessionId),
+      userId: user.id,
+    },
+  })
+
+  const session: SessionData = { sessionId, userId: user.id }
 
   const value = await sealData(session, {
     password: sessionOptions.password,
@@ -36,7 +46,7 @@ export const mintStorageState = async ({
     cookies: [
       {
         domain: url.hostname,
-        expires: Math.floor(Date.now() / 1000) + (sessionOptions.ttl ?? 0),
+        expires: Math.floor(Date.now() / 1000) + sessionOptions.ttl,
         httpOnly: true,
         name: sessionOptions.cookieName,
         path: '/',

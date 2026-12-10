@@ -4,12 +4,12 @@ import { SignInPageComponent } from './_components/_page'
 
 import { JavaScriptRequiredNotice } from '~/app/_components/javascript-required-notice'
 import { AUTHED_ROOT_ROUTE } from '~/constants'
-import { getSession } from '~/server/session'
+import { getAuthedSession } from '~/server/session'
 
 const SignInPage = async () => {
-  const session = await getSession()
-
-  if (session.userId !== undefined && session.userId !== '') {
+  // Checks the session row, not the cookie, so a revoked cookie can't bounce
+  // between here and the authed layout.
+  if ((await getAuthedSession()) !== null) {
     redirect(AUTHED_ROOT_ROUTE)
   }
 
