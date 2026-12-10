@@ -2,17 +2,18 @@
 
 import { EmailStep } from './email-step'
 import { EmailWizard } from './email-wizard.context'
+import { isVerifySnapshot } from './email-wizard.machine'
 import { VerificationStep } from './verification-step'
 
 export const EmailFlow = () => {
   const actorRef = EmailWizard.useActorRef()
 
-  const isVerifyStep = EmailWizard.useSelector((state) =>
-    state.matches('verify')
+  const vfnStepData = EmailWizard.useSelector((state) =>
+    isVerifySnapshot(state) ? state.context.vfnStepData : undefined
   )
 
-  if (isVerifyStep) {
-    return <VerificationStep />
+  if (vfnStepData !== undefined) {
+    return <VerificationStep vfnStepData={vfnStepData} />
   }
 
   return (

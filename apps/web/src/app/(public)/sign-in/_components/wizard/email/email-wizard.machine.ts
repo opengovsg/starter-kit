@@ -1,3 +1,4 @@
+import type { SnapshotFrom } from 'xstate'
 import { assertEvent, assign, setup } from 'xstate'
 
 export interface VfnStepData {
@@ -10,11 +11,21 @@ export interface EmailWizardInput {
   delayForResendSeconds: number
 }
 
-export interface EmailWizardContext {
+interface WizardClock {
   delayForResendSeconds: number
   resendTimer: number
-  vfnStepData?: VfnStepData
 }
+
+/** Email has no verification payload. The key stays `undefined`, never `VfnStepData`. */
+export interface EmailStateContext extends WizardClock {
+  vfnStepData?: undefined
+}
+
+export interface VerifyStateContext extends WizardClock {
+  vfnStepData: VfnStepData
+}
+
+export type EmailWizardContext = EmailStateContext | VerifyStateContext
 
 export type EmailWizardEvent =
   | { type: 'OTP_SENT'; data: VfnStepData }
@@ -23,20 +34,26 @@ export type EmailWizardEvent =
 
 export const emailWizardMachine = setup({
   actions: {
-    assignVfnStepData: assign({
-      vfnStepData: ({ event }) => {
-        assertEvent(event, ['OTP_SENT', 'OTP_RESENT'])
+    assignVfnStepData: assign(({ context, event }) => {
+      assertEvent(event, ['OTP_SENT', 'OTP_RESENT'])
 
-        return event.data
-      },
+      return {
+        delayForResendSeconds: context.delayForResendSeconds,
+        resendTimer: context.resendTimer,
+        vfnStepData: event.data,
+      }
     }),
-    clearVfnStepData: assign({ vfnStepData: undefined }),
-    resetResendTimer: assign({
-      resendTimer: ({ context }) => context.delayForResendSeconds,
-    }),
-    tickResendTimer: assign({
-      resendTimer: ({ context }) => Math.max(0, context.resendTimer - 1),
-    }),
+    clearVfnStepData: assign(({ context }): EmailStateContext => ({
+      delayForResendSeconds: context.delayForResendSeconds,
+      resendTimer: context.resendTimer,
+      vfnStepData: undefined,
+    })),
+    resetResendTimer: assign(({ context }) => ({
+      resendTimer: context.delayForResendSeconds,
+    })),
+    tickResendTimer: assign(({ context }) => ({
+      resendTimer: Math.max(0, context.resendTimer - 1),
+    })),
   },
   guards: {
     isResendTimerRunning: ({ context }) => context.resendTimer > 1,
@@ -96,3 +113,36 @@ export const emailWizardMachine = setup({
     },
   },
 })
+
+export type EmailWizardSnapshot = SnapshotFrom<typeof emailWizardMachine>
+
+type EmailStateValue = Extract<EmailWizardSnapshot['value'], 'email'>
+
+type VerifyStateValue = Extract<
+  EmailWizardSnapshot['value'],
+  { verify: unknown }
+>
+
+type WithState<TSnapshot, TContext, TValue> = TSnapshot extends unknown
+  ? Omit<TSnapshot, 'context' | 'value'> & {
+      context: TContext
+      value: TValue
+    }
+  : never
+
+export type EmailStateSnapshot = WithState<
+  EmailWizardSnapshot,
+  EmailStateContext,
+  EmailStateValue
+>
+
+export type VerifySnapshot = WithState<
+  EmailWizardSnapshot,
+  VerifyStateContext,
+  VerifyStateValue
+>
+
+export const isVerifySnapshot = (
+  snapshot: EmailWizardSnapshot
+): snapshot is VerifySnapshot =>
+  snapshot.matches('verify') && snapshot.context.vfnStepData !== undefined

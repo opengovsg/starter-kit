@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createActor } from 'xstate'
 
-import { emailWizardMachine } from '../email-wizard.machine'
+import type {
+  EmailStateSnapshot,
+  VerifySnapshot,
+  VfnStepData,
+} from '../email-wizard.machine'
+import { emailWizardMachine, isVerifySnapshot } from '../email-wizard.machine'
 
 import { PKCE_LENGTH } from '~/validators/auth'
 
@@ -35,6 +40,7 @@ describe('signInEmailWizard machine', () => {
     const snapshot = actor.getSnapshot()
 
     expect(snapshot.matches('verify')).toBeTruthy()
+    expect(isVerifySnapshot(snapshot)).toBeTruthy()
     expect(snapshot.context.vfnStepData).toStrictEqual(sampleVfnData)
   })
 
@@ -77,6 +83,64 @@ describe('signInEmailWizard machine', () => {
     const snapshot = actor.getSnapshot()
 
     expect(snapshot.matches('email')).toBeTruthy()
+    expect(isVerifySnapshot(snapshot)).toBeFalsy()
     expect(snapshot.context.vfnStepData).toBeUndefined()
   })
 })
+
+type Rejects<T extends false> = T
+
+type Accepts<T extends true> = T
+
+type _verifySnapshotWithoutStepData =
+  {
+    context: {
+      delayForResendSeconds: number
+      resendTimer: number
+    }
+    value: { verify: 'cooldown' }
+  } extends Pick<VerifySnapshot, 'value' | 'context'>
+    ? true
+    : false
+
+type _verifySnapshotWithStepData =
+  {
+    context: {
+      delayForResendSeconds: number
+      resendTimer: number
+      vfnStepData: VfnStepData
+    }
+    value: { verify: 'canResend' }
+  } extends Pick<VerifySnapshot, 'value' | 'context'>
+    ? true
+    : false
+
+type _emailSnapshotWithStepData =
+  {
+    context: {
+      delayForResendSeconds: number
+      resendTimer: number
+      vfnStepData: VfnStepData
+    }
+    value: 'email'
+  } extends Pick<EmailStateSnapshot, 'value' | 'context'>
+    ? true
+    : false
+
+type _emailSnapshotWithoutStepData =
+  {
+    context: {
+      delayForResendSeconds: number
+      resendTimer: number
+    }
+    value: 'email'
+  } extends Pick<EmailStateSnapshot, 'value' | 'context'>
+    ? true
+    : false
+
+type _stepDataLocks = [
+  Rejects<_verifySnapshotWithoutStepData>,
+  Accepts<_verifySnapshotWithStepData>,
+  Rejects<_emailSnapshotWithStepData>,
+  Accepts<_emailSnapshotWithoutStepData>,
+]

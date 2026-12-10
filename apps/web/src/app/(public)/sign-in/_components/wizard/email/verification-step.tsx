@@ -12,6 +12,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { useInterval } from 'usehooks-ts'
 
 import { EmailWizard } from './email-wizard.context'
+import type { VfnStepData } from './email-wizard.machine'
 
 import { Infobox } from '@acme/ui/infobox'
 import { TextField } from '@acme/ui/text-field'
@@ -22,16 +23,16 @@ import {
 import { useTRPC } from '~/trpc/react'
 import { emailVerifyOtpSchema } from '~/validators/auth'
 
-export const VerificationStep = () => {
+export const VerificationStep = ({
+  vfnStepData,
+}: {
+  vfnStepData: VfnStepData
+}) => {
   const router = useRouter()
   const [showOtpDelayMessage, setShowOtpDelayMessage] = useState(false)
   const trpc = useTRPC()
 
   const actorRef = EmailWizard.useActorRef()
-
-  const vfnStepData = EmailWizard.useSelector(
-    (state) => state.context.vfnStepData
-  )
 
   const timer = EmailWizard.useSelector((state) => state.context.resendTimer)
 
@@ -47,7 +48,7 @@ export const VerificationStep = () => {
 
   const { control, handleSubmit, resetField, setFocus, setError } = useForm({
     defaultValues: {
-      email: vfnStepData?.email ?? '',
+      email: vfnStepData.email,
       token: '',
     },
     resolver: zodResolver(emailVerifyOtpSchema.omit({ codeVerifier: true })),
@@ -76,11 +77,7 @@ export const VerificationStep = () => {
   const isResendPending = resendOtpMutation.isPending || newChallengePending
 
   const handleResendOtp = async () => {
-    if (
-      timer > 0 ||
-      vfnStepData?.email === undefined ||
-      vfnStepData.email === ''
-    ) {
+    if (timer > 0) {
       return
     }
 
@@ -122,10 +119,6 @@ export const VerificationStep = () => {
         },
       }
     )
-  }
-
-  if (vfnStepData === undefined) {
-    return null
   }
 
   const isVerifyPending = verifyOtpMutation.isPending
