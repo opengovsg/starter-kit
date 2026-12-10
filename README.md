@@ -167,15 +167,16 @@ The deployment needs a few environment variables to be set for it to function. T
 
 #### Client IP (rate limiting)
 
-Rate limits are keyed on the client IP, read only from `TRUSTED_IP_HEADER` (default `x-forwarded-for`), taking the entry `TRUSTED_PROXY_HOPS` (default `1`) positions from the right. Right-most entries are written by your own proxy, so clients can't fake them. Set these for your platform:
+Rate limits are keyed on the client IP, read only from `TRUSTED_IP_HEADER` (default `x-forwarded-for`), taking the entry `TRUSTED_PROXY_HOPS` (default `1`) positions from the right. Right-most entries are written by your own proxies, so clients can't fake them. Set these for your deployment:
 
-| Platform | `TRUSTED_IP_HEADER` | `TRUSTED_PROXY_HOPS` |
-| --- | --- | --- |
-| Vercel | `x-forwarded-for` (Vercel overwrites it) | `1` |
-| AWS ALB directly | `x-forwarded-for` (ALB appends) | `1` |
-| GCP load balancer | `x-forwarded-for` | `2` |
-| Cloudflare in front (origin locked down) | `cf-connecting-ip` | `1` |
-| Fly.io | `fly-client-ip` | `1` |
+| Deployment | `TRUSTED_IP_HEADER` | `TRUSTED_PROXY_HOPS` | Notes |
+| --- | --- | --- | --- |
+| Vercel | `x-forwarded-for` | `1` | Defaults work. Vercel overwrites the header with the client IP. |
+| AWS origin + Cloudflare | `cf-connecting-ip` | `1` | The origin (ALB) must only accept traffic from Cloudflare, for example a security group limited to [Cloudflare's IP ranges](https://www.cloudflare.com/ips/). Otherwise anyone can reach the ALB directly and set this header themselves. |
+| AWS origin + AWS WAF on the ALB | `x-forwarded-for` | `1` | Defaults work. The ALB appends the client IP. |
+| AWS origin + AWS WAF on CloudFront → ALB | `x-forwarded-for` | `2` | CloudFront appends the client IP, then the ALB appends CloudFront's IP. |
+
+For any other setup, count the proxies that append to `x-forwarded-for` between the client and the app, and set `TRUSTED_PROXY_HOPS` to that number.
 
 #### One-click deploy
 
