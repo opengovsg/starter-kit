@@ -175,8 +175,15 @@ Rate limits are keyed on the client IP, read only from `TRUSTED_IP_HEADER` (defa
 | AWS origin + Cloudflare | `cf-connecting-ip` | `1` | The origin (ALB) must only accept traffic from Cloudflare, for example a security group limited to [Cloudflare's IP ranges](https://www.cloudflare.com/ips/). Otherwise anyone can reach the ALB directly and set this header themselves. |
 | AWS origin + AWS WAF on the ALB | `x-forwarded-for` | `1` | Defaults work. The ALB appends the client IP. |
 | AWS origin + AWS WAF on CloudFront → ALB | `x-forwarded-for` | `2` | CloudFront appends the client IP, then the ALB appends CloudFront's IP. |
+| AWS origin alone (for example, bypassing Cloudflare during an outage) | `x-forwarded-for` | `1` | Defaults work. The ALB appends the client IP. |
 
 For any other setup, count the proxies that append to `x-forwarded-for` between the client and the app, and set `TRUSTED_PROXY_HOPS` to that number.
+
+> [!WARNING]
+> If you route traffic around Cloudflare (or CloudFront), change these settings as part of the switch, and change them back afterwards. If you leave `cf-connecting-ip` set while the ALB is open to everyone:
+>
+> - real users don't send the header, so all of them share one rate-limit bucket and get blocked almost at once;
+> - attackers can set the header to any value and get a fresh bucket on every request.
 
 #### One-click deploy
 
