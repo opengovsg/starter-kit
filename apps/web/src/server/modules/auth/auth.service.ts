@@ -1,6 +1,7 @@
 import { TRPCError } from '@trpc/server'
 import { add } from 'date-fns/add'
 import { format } from 'date-fns/format'
+import { sub } from 'date-fns/sub'
 
 import type { Logger } from '@acme/logging'
 
@@ -30,6 +31,12 @@ export const emailLogin = async ({
   const { token, hashedToken } = createAuthToken({ codeChallenge, email })
 
   let issuedAt: Date
+
+  // Rows are only deleted on a successful verify, so purge abandoned ones here.
+  // ponytail: runs on every login; move to a scheduled job if login volume makes it noticeable.
+  await db.verificationToken.deleteMany({
+    where: { issuedAt: { lt: sub(new Date(), { seconds: env.OTP_EXPIRY }) } },
+  })
 
   try {
     ;({ issuedAt } = await db.verificationToken.create({
