@@ -88,3 +88,25 @@ updates:
         applies-to: version-updates
         patterns:
           - '@opengovsg/oui*'
+
+  # Devcontainer base image (digest-pinned in .devcontainer/Dockerfile)
+  - package-ecosystem: docker
+    directory: '/.devcontainer'
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7 # to make supply chain attacks harder
+    open-pull-requests-limit: 2
+
+  # Local postgres/redis images in docker-compose.yml
+  - package-ecosystem: docker-compose
+    directory: '/'
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7 # to make supply chain attacks harder
+    open-pull-requests-limit: 2
+    ignore:
+      # A major bump makes existing local data volumes unreadable; upgrade by hand
+      - dependency-name: postgres
+        update-types: ['version-update:semver-major']

@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:latest
+    image: postgres:19@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
     ports:
       - 54321:5432
     environment:
@@ -10,7 +10,7 @@ services:
     volumes:
       - postgres-volume:/var/lib/postgresql
   cache:
-    image: redis:8.2-alpine
+    image: redis:8.2-alpine@sha256:949b65ae063b8ba9d0c869e732a3722a474dcda11718d4affaeb7a325b83a3d7
     ports:
       - '63791:6379'
     environment:
