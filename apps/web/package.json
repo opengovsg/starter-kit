@@ -43,7 +43,6 @@
     "babel-plugin-react-compiler": "^1.0.0",
     "date-fns": "^4.1.0",
     "dd-trace": "catalog:",
-    "email-addresses": "^5.0.0",
     "iron-session": "^8.0.4",
     "nanoid": "^5.1.16",
     "next": "catalog:next",

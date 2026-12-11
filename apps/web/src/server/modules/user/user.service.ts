@@ -1,4 +1,4 @@
-import { parseOneAddress } from 'email-addresses'
+import { createEmailSchema } from '@opengovsg/validators/email'
 
 import type { Logger } from '@acme/logging'
 
@@ -7,10 +7,11 @@ import { db } from '@acme/db'
 import { AccountProvider } from '../auth/auth.constants'
 import { defaultUserSelect } from './user.select'
 
-export const loginUserByEmail = async (email: string, logger?: Logger) => {
-  const parsedEmail = parseOneAddress(email)
+// Any domain: the .gov.sg restriction is enforced on the tRPC input
+const emailAddressSchema = createEmailSchema()
 
-  if (!parsedEmail || parsedEmail.type === 'group') {
+export const loginUserByEmail = async (email: string, logger?: Logger) => {
+  if (!emailAddressSchema.safeParse(email).success) {
     throw new Error('Invalid email address')
   }
 
@@ -24,7 +25,6 @@ export const loginUserByEmail = async (email: string, logger?: Logger) => {
         create: {
           email,
           lastLogin: new Date(),
-          name: parsedEmail.name,
         },
         select: defaultUserSelect,
         update: {
@@ -37,14 +37,14 @@ export const loginUserByEmail = async (email: string, logger?: Logger) => {
     await tx.account.upsert({
       create: {
         provider: AccountProvider.Email,
-        providerAccountId: parsedEmail.address,
+        providerAccountId: email,
         userId: transactionUser.id,
       },
       update: {},
       where: {
         provider_providerAccountId: {
           provider: AccountProvider.Email,
-          providerAccountId: parsedEmail.address,
+          providerAccountId: email,
         },
       },
     })
