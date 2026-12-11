@@ -133,13 +133,13 @@ jobs:
           DD_SERVICE_NAME: ${{ secrets.DD_SERVICE_NAME }}
           DD_API_KEY: ${{ secrets.DD_API_KEY }}
         if: env.DD_SERVICE_NAME != '' && env.DD_API_KEY != ''
-        uses: datadog/test-visibility-github-action@a54a0fcaa68eb12e11e47b5d379f3e9bd785e4a2
+        uses: datadog/test-visibility-github-action@a54a0fcaa68eb12e11e47b5d379f3e9bd785e4a2 # v3.5.0
         with:
           languages: js
           service: ${{ secrets.DD_SERVICE_NAME }}
           api_key: ${{ secrets.DD_API_KEY }}
           # Keep in sync with the dd-trace version in pnpm-workspace.yaml catalog
-          js-tracer-version: 6.1.0
+          js-tracer-version: 6.21.0
       - name: Run tests
         run: pnpm test:ci
         env:
