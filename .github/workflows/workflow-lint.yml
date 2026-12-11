@@ -29,7 +29,6 @@ jobs:
       - uses: jdx/jactionlint@1342457921f4894b882889c5beaa42ff39d417e4 # v2.7.0
       - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
         with:
-          version: 1.33.1
           # Report as PR annotations instead of SARIF upload, so the job needs no security-events: write
           advanced-security: false
           annotations: true
