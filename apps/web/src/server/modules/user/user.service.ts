@@ -7,13 +7,17 @@ import { db } from '@acme/db'
 import { AccountProvider } from '../auth/auth.constants'
 import { defaultUserSelect } from './user.select'
 
-// Any domain: the .gov.sg restriction is enforced on the tRPC input
 const emailAddressSchema = createEmailSchema()
 
-export const loginUserByEmail = async (email: string, logger?: Logger) => {
-  if (!emailAddressSchema.safeParse(email).success) {
+export const loginUserByEmail = async (rawEmail: string, logger?: Logger) => {
+  // Normalize here so every caller stores the same trimmed, lowercased address
+  const parsed = emailAddressSchema.safeParse(rawEmail.toLowerCase())
+
+  if (!parsed.success) {
     throw new Error('Invalid email address')
   }
+
+  const email = parsed.data
 
   const { loggedInUser, isNewUser } = await db.$transaction(async (tx) => {
     const [existing, transactionUser] = await Promise.all([

@@ -124,6 +124,17 @@ describe('user.service', () => {
       expect(accounts).toHaveLength(1)
     })
 
+    it('should normalize whitespace and case so they map to one user', async () => {
+      const user1 = await loginUserByEmail('  Mixed.Case@Example.com ')
+      const user2 = await loginUserByEmail('mixed.case@example.com')
+
+      expect(user1.id).toBe(user2.id)
+      expect(user1.email).toBe('mixed.case@example.com')
+      await expect(
+        db.account.count({ where: { userId: user1.id } })
+      ).resolves.toBe(1)
+    })
+
     it('should throw error for invalid email address', async () => {
       const invalidEmail = 'not-an-email'
 
