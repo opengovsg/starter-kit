@@ -1,14 +1,11 @@
-import type { NextRequest } from 'next/server'
+import { healthcheck } from '~/server/modules/healthcheck/healthcheck.service'
 
-import { createApiCaller, handleTRPCError } from '../../helpers'
+// Dependency check for monitors. The load balancer stays on /api/health.
+export const GET = async () => {
+  const result = await healthcheck()
 
-export const GET = async (req: NextRequest) => {
-  try {
-    const caller = await createApiCaller(req)
-    const result = await caller.healthcheck()
-
-    return Response.json(result, { status: 200 })
-  } catch (error) {
-    return handleTRPCError(error, 'Healthcheck failed')
-  }
+  return Response.json(result, {
+    headers: { 'Cache-Control': 'no-store' },
+    status: result.database === 'up' ? 200 : 503,
+  })
 }
