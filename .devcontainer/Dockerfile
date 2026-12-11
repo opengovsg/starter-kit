@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/devcontainers/javascript-node:5-24-trixie@sha256:56a7d5570b644ed88c4ab3529f46bd662d656ebe9e73de06076af91a75fa8f3e
+FROM mcr.microsoft.com/devcontainers/javascript-node:5-26-trixie@sha256:294bebcbbc229249a8eb0867cf305e82aee9c307e95d46b02518c3335a663b51
 
 # Installs the pnpm version pinned in package.json#packageManager.
 # Done here because the non-root container user can't write corepack shims to /usr/local/bin.
