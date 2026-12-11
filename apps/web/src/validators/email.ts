@@ -1,4 +1,4 @@
-import { parseOneAddress } from 'email-addresses'
+import { createEmailSchema } from '@opengovsg/validators/email'
 import { z } from 'zod'
 
 export const emailSchema = z
@@ -13,18 +13,12 @@ export const emailSchema = z
     z.toLowerCase()
   )
 
+// Domain matching is case-sensitive, so this must run after emailSchema lowercases
+const govDomainSchema = createEmailSchema({
+  domains: [{ domain: 'gov.sg', includeSubdomains: true }],
+})
+
 export const govEmailSchema = emailSchema.refine(
-  (email) => {
-    const parsedEmail = parseOneAddress(email)
-
-    // Should not happen due to emailSchema validation
-    if (!parsedEmail || parsedEmail.type === 'group') {
-      return false
-    }
-
-    return (
-      parsedEmail.domain === 'gov.sg' || parsedEmail.domain.endsWith('.gov.sg')
-    )
-  },
+  (email) => govDomainSchema.safeParse(email).success,
   { error: 'Please enter a valid .gov.sg email address.' }
 )

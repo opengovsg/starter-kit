@@ -1,4 +1,4 @@
-import { parseOneAddress } from 'email-addresses'
+import { createEmailSchema } from '@opengovsg/validators/email'
 
 import type { Logger } from '@acme/logging'
 
@@ -7,12 +7,17 @@ import { db } from '@acme/db'
 import { AccountProvider } from '../auth/auth.constants'
 import { defaultUserSelect } from './user.select'
 
-export const loginUserByEmail = async (email: string, logger?: Logger) => {
-  const parsedEmail = parseOneAddress(email)
+const emailAddressSchema = createEmailSchema()
 
-  if (!parsedEmail || parsedEmail.type === 'group') {
+export const loginUserByEmail = async (rawEmail: string, logger?: Logger) => {
+  // Normalize here so every caller stores the same trimmed, lowercased address
+  const parsed = emailAddressSchema.safeParse(rawEmail.toLowerCase())
+
+  if (!parsed.success) {
     throw new Error('Invalid email address')
   }
+
+  const email = parsed.data
 
   const { loggedInUser, isNewUser } = await db.$transaction(async (tx) => {
     const [existing, transactionUser] = await Promise.all([
@@ -24,7 +29,6 @@ export const loginUserByEmail = async (email: string, logger?: Logger) => {
         create: {
           email,
           lastLogin: new Date(),
-          name: parsedEmail.name,
         },
         select: defaultUserSelect,
         update: {
@@ -37,14 +41,14 @@ export const loginUserByEmail = async (email: string, logger?: Logger) => {
     await tx.account.upsert({
       create: {
         provider: AccountProvider.Email,
-        providerAccountId: parsedEmail.address,
+        providerAccountId: email,
         userId: transactionUser.id,
       },
       update: {},
       where: {
         provider_providerAccountId: {
           provider: AccountProvider.Email,
-          providerAccountId: parsedEmail.address,
+          providerAccountId: email,
         },
       },
     })
