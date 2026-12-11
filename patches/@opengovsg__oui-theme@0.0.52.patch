@@ -1,0 +1,31 @@
+diff --git a/dist/chunk-4JENAMGV.mjs b/dist/chunk-4JENAMGV.mjs
+index f4d97857ae1d7aca977eb5ac4a4fd62b09cde48f..4566634e08aa3fde6bc75ab3fa8b5a59e1cd8cea 100644
+--- a/dist/chunk-4JENAMGV.mjs
++++ b/dist/chunk-4JENAMGV.mjs
+@@ -1,11 +1,11 @@
+ import {
+-  customTwMergeConfig
++  twMerge
+ } from "./chunk-R6W5A7PF.mjs";
+ 
+ // src/utils/tv.ts
+ import { createTV } from "tailwind-variants";
+ var tv = createTV({
+-  twMergeConfig: customTwMergeConfig
++  twMerge
+ });
+ 
+ export {
+diff --git a/dist/chunk-UZONBJUX.js b/dist/chunk-UZONBJUX.js
+index a6742ba403a79e9e2fd5a51210142320674168d7..fb854087eb96bddfd67469929a79fd334d06e7f6 100644
+--- a/dist/chunk-UZONBJUX.js
++++ b/dist/chunk-UZONBJUX.js
+@@ -5,7 +5,7 @@ var _chunkHEB3T2LLjs = require('./chunk-HEB3T2LL.js');
+ // src/utils/tv.ts
+ var _tailwindvariants = require('tailwind-variants');
+ var tv = _tailwindvariants.createTV.call(void 0, {
+-  twMergeConfig: _chunkHEB3T2LLjs.customTwMergeConfig
++  twMerge: _chunkHEB3T2LLjs.twMerge
+ });
+ 
+ 

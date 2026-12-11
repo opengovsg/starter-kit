@@ -186,3 +186,6 @@ publicHoistPattern:
   - prisma-extension-kysely
   - prisma-kysely
   - pg
+
+patchedDependencies:
+  '@opengovsg/oui-theme@0.0.52': patches/@opengovsg__oui-theme@0.0.52.patch
