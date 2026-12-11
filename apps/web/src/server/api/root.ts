@@ -13,8 +13,12 @@ export const appRouter = createTRPCRouter({
   auth: authRouter,
   healthcheck: publicProcedure
     .meta({
-      // A 429 from a probe looks like the instance is down.
-      rateLimitOptions: null,
+      // Above the default so a poll survives, still capped per IP.
+      // HTTP probes do not call this procedure.
+      rateLimitOptions: {
+        duration: 1,
+        points: 10,
+      },
     })
     .query(async () => await healthcheck()),
   me: meRouter,
