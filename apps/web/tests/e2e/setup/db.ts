@@ -18,7 +18,13 @@ const MIGRATIONS_DIR = fileURLToPath(
 
 export const startDatabase = async () => {
   const [db] = await setup([
-    postgres({ ports: [{ container: 5432, host: 64_321 }], reuse: true }),
+    // Same image as docker-compose.yml; the preset defaults to postgres:latest.
+    postgres({
+      image:
+        'postgres:19@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e',
+      ports: [{ container: 5432, host: 64_321 }],
+      reuse: true,
+    }),
   ])
 
   if (!db) {
