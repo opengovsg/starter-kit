@@ -126,15 +126,15 @@ export const emailVerifyOtp = async ({
     const hasExpired =
       add(hashedToken.issuedAt, { seconds: env.OTP_EXPIRY }) < new Date()
 
-    if (
-      hasExpired ||
-      !(await isValidToken({
-        codeChallenge,
-        email,
-        hash: hashedToken.token,
-        token,
-      }))
-    ) {
+    // Always hash, even when expired, so response time doesn't reveal expiry
+    const isValid = await isValidToken({
+      codeChallenge,
+      email,
+      hash: hashedToken.token,
+      token,
+    })
+
+    if (hasExpired || !isValid) {
       logger.audit.authn.loginFailed({
         attemptCount: hashedToken.attempts,
         privileged: true,

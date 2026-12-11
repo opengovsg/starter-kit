@@ -4,6 +4,7 @@ import {
   createAuthToken,
   createVfnIdentifier,
   createVfnPrefix,
+  createVfnToken,
   isValidToken,
 } from '../auth.utils'
 
@@ -87,19 +88,10 @@ describe('auth.utils', () => {
     const testEmail = 'test@example.com'
     const testCodeChallenge = 'test-codeChallenge-123'
 
-    it('should generate tokens of sufficient entropy', async () => {
+    it('should generate tokens of sufficient entropy', () => {
       const N = 50
 
-      const tokens = await Promise.all(
-        Array.from({ length: N }).map(async () => {
-          const { token } = await createAuthToken({
-            codeChallenge: testCodeChallenge,
-            email: testEmail,
-          })
-
-          return token
-        })
-      )
+      const tokens = Array.from({ length: N }, () => createVfnToken())
 
       expect(new Set(tokens).size).toBe(N)
     })
@@ -161,18 +153,9 @@ describe('auth.utils', () => {
       expect(result1.hashedToken).not.toBe(result2.hashedToken)
     })
 
-    it('should not include ambiguous characters in token', async () => {
+    it('should not include ambiguous characters in token', () => {
       // Generate multiple tokens to ensure consistency
-      const tokens = await Promise.all(
-        Array.from({ length: 50 }, async () => {
-          const { token } = await createAuthToken({
-            codeChallenge: testCodeChallenge,
-            email: testEmail,
-          })
-
-          return token
-        })
-      )
+      const tokens = Array.from({ length: 50 }, () => createVfnToken())
 
       const combinedString = tokens.join('')
 
