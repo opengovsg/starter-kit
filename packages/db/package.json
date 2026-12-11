@@ -44,7 +44,7 @@
     "seed": "pnpm with-env prisma db seed",
     "studio": "pnpm with-env prisma studio --port 5556",
     "typecheck": "tsc --noEmit --emitDeclarationOnly false",
-    "with-env": "dotenv -e ../../.env --"
+    "with-env": "node ../../scripts/with-env.mjs ../../.env --"
   },
   "dependencies": {
     "@prisma/adapter-pg": "catalog:prisma",
@@ -59,7 +59,6 @@
     "@acme/oxlint-config": "workspace:*",
     "@acme/tsconfig": "workspace:*",
     "@types/node": "catalog:",
-    "dotenv-cli": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",

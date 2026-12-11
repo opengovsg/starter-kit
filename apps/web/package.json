@@ -21,8 +21,8 @@
     "test:ci": "vitest run",
     "typecheck": "tsc --noEmit",
     "vercel-build": "pnpm with-env next build",
-    "with-e2e-env": "dotenv -e ./.env.e2e --",
-    "with-env": "dotenv -e ../../.env --"
+    "with-e2e-env": "node ../../scripts/with-env.mjs ./.env.e2e --",
+    "with-env": "node ../../scripts/with-env.mjs ../../.env --"
   },
   "dependencies": {
     "@acme/common": "workspace:*",
@@ -81,8 +81,6 @@
     "@vitest/browser": "catalog:vitest",
     "@vitest/browser-playwright": "catalog:vitest",
     "@vitest/coverage-v8": "catalog:vitest",
-    "dotenv": "^17.2.3",
-    "dotenv-cli": "catalog:",
     "jiti": "^2.6.1",
     "msw": "^2.12.7",
     "msw-storybook-addon": "^2.0.6",
