@@ -133,7 +133,7 @@ jobs:
           DD_SERVICE_NAME: ${{ secrets.DD_SERVICE_NAME }}
           DD_API_KEY: ${{ secrets.DD_API_KEY }}
         if: env.DD_SERVICE_NAME != '' && env.DD_API_KEY != ''
-        uses: datadog/test-visibility-github-action@a54a0fcaa68eb12e11e47b5d379f3e9bd785e4a2
+        uses: datadog/test-visibility-github-action@84bb43cbbe2f35bfbb4e696d0c77344ea8623793
         with:
           languages: js
           service: ${{ secrets.DD_SERVICE_NAME }}
