@@ -10,9 +10,9 @@ describe(redisHealth, () => {
   })
 
   it('reports down without pinging when the client is reconnecting', async () => {
-    const ping = vi.fn<() => Promise<void>>(async () => {
-      await Promise.resolve()
-    })
+    const ping = vi.fn<() => Promise<string>>(
+      async () => await Promise.resolve('PONG')
+    )
 
     await expect(redisHealth({ ping, status: 'reconnecting' })).resolves.toBe(
       'down'
@@ -23,9 +23,7 @@ describe(redisHealth, () => {
   it('reports down when a ready client ping fails', async () => {
     await expect(
       redisHealth({
-        ping: async () => {
-          await Promise.reject(new Error('connection reset'))
-        },
+        ping: async () => await Promise.reject(new Error('connection reset')),
         status: 'ready',
       })
     ).resolves.toBe('down')
@@ -34,9 +32,7 @@ describe(redisHealth, () => {
   it('reports up when a ready client answers ping', async () => {
     await expect(
       redisHealth({
-        ping: async () => {
-          await Promise.resolve()
-        },
+        ping: async () => await Promise.resolve('PONG'),
         status: 'ready',
       })
     ).resolves.toBe('up')
