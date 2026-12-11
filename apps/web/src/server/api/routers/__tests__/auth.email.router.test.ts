@@ -30,11 +30,16 @@ describe('emailAuthRouter', () => {
       expect(result).toStrictEqual({ email, otpPrefix: expect.any(String) })
     })
 
-    it('should purge expired verification tokens', async () => {
+    it('should purge verification tokens a day past expiry', async () => {
       await db.verificationToken.createMany({
         data: [
           {
-            identifier: 'expired',
+            identifier: 'stale',
+            issuedAt: sub(new Date(), { days: 1, seconds: env.OTP_EXPIRY + 1 }),
+            token: 'hash',
+          },
+          {
+            identifier: 'recently-expired',
             issuedAt: sub(new Date(), { seconds: env.OTP_EXPIRY + 1 }),
             token: 'hash',
           },
@@ -52,9 +57,38 @@ describe('emailAuthRouter', () => {
         select: { identifier: true },
       })
 
-      expect(identifiers).toHaveLength(2)
-      expect(identifiers).not.toContainEqual({ identifier: 'expired' })
+      expect(identifiers).toHaveLength(3)
+      expect(identifiers).not.toContainEqual({ identifier: 'stale' })
+      expect(identifiers).toContainEqual({ identifier: 'recently-expired' })
       expect(identifiers).toContainEqual({ identifier: 'live' })
+    })
+  })
+
+  describe('verifyOtp', () => {
+    it('should report an expired OTP as expired after another login runs the purge', async () => {
+      const email = 'test@open.gov.sg'
+      const codeVerifier = ssCreatePkceVerifier()
+      const caller = createTestCaller(createTestContext())
+
+      await caller.auth.email.login({
+        codeChallenge: ssCreatePkceChallenge(codeVerifier),
+        email,
+      })
+      await db.verificationToken.updateMany({
+        data: { issuedAt: sub(new Date(), { seconds: env.OTP_EXPIRY + 1 }) },
+      })
+      await caller.auth.email.login({
+        codeChallenge: ssCreatePkceChallenge(ssCreatePkceVerifier()),
+        email: 'other@open.gov.sg',
+      })
+
+      // A purged row would instead fail as "OTP already used".
+      await expect(
+        caller.auth.email.verifyOtp({ codeVerifier, email, token: '12345678' })
+      ).rejects.toMatchObject({
+        code: 'BAD_REQUEST',
+        message: 'Token is invalid or has expired. Please request a new OTP.',
+      })
     })
   })
 })

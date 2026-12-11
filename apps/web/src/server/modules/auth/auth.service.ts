@@ -33,9 +33,15 @@ export const emailLogin = async ({
   let issuedAt: Date
 
   // Rows are only deleted on a successful verify, so purge abandoned ones here.
+  // Keep expired rows for a day so late attempts still report otp_expired
+  // instead of looking like token reuse.
   // ponytail: runs on every login; move to a scheduled job if login volume makes it noticeable.
   await db.verificationToken.deleteMany({
-    where: { issuedAt: { lt: sub(new Date(), { seconds: env.OTP_EXPIRY }) } },
+    where: {
+      issuedAt: {
+        lt: sub(new Date(), { days: 1, seconds: env.OTP_EXPIRY }),
+      },
+    },
   })
 
   try {
