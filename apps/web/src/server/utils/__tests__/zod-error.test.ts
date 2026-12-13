@@ -27,6 +27,7 @@ const recordError = (count: number) => {
 describe(truncate, () => {
   it('leaves a short string alone and caps a long one', () => {
     expect(truncate('short', 10)).toBe('short')
+    expect(truncate('a'.repeat(10), 10)).toBe('a'.repeat(10))
     expect(truncate('a'.repeat(20), 10)).toBe(`${'a'.repeat(10)}…`)
   })
 })
