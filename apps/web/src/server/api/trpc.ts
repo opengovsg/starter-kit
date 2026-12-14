@@ -233,7 +233,10 @@ const rateLimitMiddleware = t.middleware(async ({ ctx, next, meta, path }) => {
   try {
     await checkRateLimit({
       key: createRateLimitFingerprint({
-        ipAddress: extractIpAddress(ctx.headers),
+        ipAddress: extractIpAddress(ctx.headers, {
+          header: env.TRUSTED_IP_HEADER,
+          hops: env.TRUSTED_PROXY_HOPS,
+        }),
         path,
         userId: ctx.session.userId,
       }),
