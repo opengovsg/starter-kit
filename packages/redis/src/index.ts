@@ -52,6 +52,13 @@ const connect = (config: Exclude<CacheConfig, { kind: 'none' }>) => {
 }
 
 const createRedisClient = (): Redis | Cluster | null => {
+  // `next build` evaluates server modules to collect page data. Build
+  // environments often lack runtime config (e.g. Docker builds), so neither
+  // connect nor enforce the production rules until the server starts.
+  if (process.env.NEXT_PHASE === 'phase-production-build') {
+    return null
+  }
+
   const config = resolveCacheConfig(env, process.env.NODE_ENV)
 
   if (config.kind === 'none') {
