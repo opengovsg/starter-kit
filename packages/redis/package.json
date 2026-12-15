@@ -7,6 +7,10 @@
       "types": "./dist/src/index.d.ts",
       "default": "./src/index.ts"
     },
+    "./config": {
+      "types": "./dist/src/config.d.ts",
+      "default": "./src/config.ts"
+    },
     "./testing": {
       "types": "./dist/src/testing.d.ts",
       "default": "./src/testing.ts"
