@@ -40,6 +40,7 @@ export const env = createEnv({
     PORT: z.coerce.number().default(3000),
     POSTMAN_API_KEY: z.string().optional(),
     SESSION_SECRET: z.string().min(32),
+    TRUSTED_PROXY_HOPS: z.coerce.number().int().min(1).default(1),
   },
   shared: {
     NODE_ENV: z
