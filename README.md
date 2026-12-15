@@ -120,7 +120,8 @@ pnpm db:push
 ```
 
 Optionally set `POSTMAN_API_KEY` to send login OTP emails via [Postman](https://postman.gov.sg).
-If not set, OTP emails will be logged to the console instead.
+If not set, OTP emails are logged to the console under `pnpm dev` only.
+Every deployed environment needs the key: without it, sign-in fails rather than writing OTPs to logs.
 
 #### Retrieving client-side environment variables in code
 
