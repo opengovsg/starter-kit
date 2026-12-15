@@ -39,7 +39,15 @@ export const env = createEnv({
     OTP_EXPIRY: z.coerce.number().positive().default(600),
     PORT: z.coerce.number().default(3000),
     POSTMAN_API_KEY: z.string().optional(),
-    SESSION_SECRET: z.string().min(32),
+    SESSION_SECRET: z
+      .string()
+      .min(32)
+      .refine(
+        (s) =>
+          s !== 'please-generate-a-secret-and-put-it-here' &&
+          s !== '66a21b98-fb17-4259-ac4f-e94d303ac894',
+        'SESSION_SECRET is a published example value. Generate one with `openssl rand -hex 32`.'
+      ),
     TRUSTED_PROXY_HOPS: z.coerce.number().int().min(1).default(1),
   },
   shared: {
