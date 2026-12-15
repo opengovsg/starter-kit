@@ -38,3 +38,18 @@ test('shows the error when requesting an OTP fails', async ({
   await signIn.requestOtp(uniqueEmail())
   await signIn.expectError('Email service is down')
 })
+
+test('ignores an error message injected through the URL', async ({
+  page,
+  signIn,
+}) => {
+  const injected = 'Call 1800 000 0000 to verify your account'
+  const email = uniqueEmail()
+  await signIn.goto({ error: injected })
+
+  await expect(page.getByText(injected)).toBeHidden()
+  await signIn.expectEmailValid()
+
+  await signIn.requestOtp(email)
+  await signIn.expectOtpPrompt(email)
+})
