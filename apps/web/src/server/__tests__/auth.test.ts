@@ -66,6 +66,22 @@ describe('auth sessions', () => {
     ).resolves.toBeNull()
   })
 
+  it('does not extend the session when it is used', async () => {
+    const { requestHeaders, sessionId } = await signIn()
+    // Old enough that better-auth would refresh it if refresh were on.
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000)
+    await db.session.update({ data: { expiresAt }, where: { id: sessionId } })
+
+    await auth.api.getSession({ headers: requestHeaders })
+
+    await expect(
+      db.session.findUnique({
+        select: { expiresAt: true },
+        where: { id: sessionId },
+      })
+    ).resolves.toStrictEqual({ expiresAt })
+  })
+
   it('rejects a cookie whose signature was tampered with', async () => {
     const { requestHeaders } = await signIn()
     requestHeaders.set('cookie', `${requestHeaders.get('cookie')}x`)

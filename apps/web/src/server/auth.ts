@@ -79,6 +79,12 @@ export const auth = betterAuth({
   // nextCookies must stay last: it copies Set-Cookie onto the Next response.
   plugins: [otpSession(), nextCookies()],
   secret: env.SESSION_SECRET,
-  session: { expiresIn: 60 * 60 * 24 * 7 },
+  session: {
+    // A session ends 7 days after sign-in, however much it is used.
+    // better-auth would otherwise push the expiry back on every use, and it
+    // has no absolute cap to stop an active session living forever.
+    disableSessionRefresh: true,
+    expiresIn: 60 * 60 * 24 * 7,
+  },
   telemetry: { enabled: false },
 })
