@@ -10,7 +10,7 @@ export const env = createEnv({
    */
   client: {
     NEXT_PUBLIC_APP_ENV: z
-      .enum(['uat', 'staging', 'vapt', 'development', 'production'])
+      .enum(['uat', 'staging', 'vapt', 'test', 'development', 'production'])
       .default('development'),
     NEXT_PUBLIC_APP_NAME: z.string().default('Starter Kit'),
     NEXT_PUBLIC_APP_URL: z.url().optional(),
