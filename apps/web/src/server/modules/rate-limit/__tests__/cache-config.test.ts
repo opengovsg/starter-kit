@@ -11,13 +11,10 @@ const upstash = 'rediss://default:token@example.upstash.io:6379'
 
 describe(resolveCacheConfig, () => {
   describe('in production', () => {
-    it('refuses to run without a cache unless memory fallback is allowed', () => {
-      expect(() => resolveCacheConfig({}, 'production')).toThrow(
-        'No cache configured'
-      )
-      expect(
-        resolveCacheConfig({ CACHE_ALLOW_MEMORY_FALLBACK: true }, 'production')
-      ).toStrictEqual({ kind: 'none' })
+    it('runs without a cache, keeping limits in memory', () => {
+      expect(resolveCacheConfig({}, 'production')).toStrictEqual({
+        kind: 'none',
+      })
     })
 
     it('uses TLS for a hostname by default', () => {

@@ -54,7 +54,7 @@ const connect = (config: Exclude<CacheConfig, { kind: 'none' }>) => {
 const createRedisClient = (): Redis | Cluster | null => {
   // `next build` evaluates server modules to collect page data. Build
   // environments often lack runtime config (e.g. Docker builds), so neither
-  // connect nor enforce the production rules until the server starts.
+  // connect nor check the TLS rule until the server starts.
   if (process.env.NEXT_PHASE === 'phase-production-build') {
     return null
   }
@@ -63,7 +63,7 @@ const createRedisClient = (): Redis | Cluster | null => {
 
   if (config.kind === 'none') {
     console.warn(
-      '!!!! No cache configured, rate limits are per process. Set CACHE_URL or CACHE_HOSTNAME. !!!!'
+      'No cache configured: rate limits are kept in memory per instance. Set CACHE_URL or CACHE_HOSTNAME to share them across instances.'
     )
 
     return null

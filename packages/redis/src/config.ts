@@ -11,8 +11,6 @@ export interface CacheEnv {
   CACHE_CLUSTER?: boolean
   /** Production only: allow a plaintext connection. */
   CACHE_ALLOW_INSECURE?: boolean
-  /** Production only: allow running without a cache (rate limits become per instance). */
-  CACHE_ALLOW_MEMORY_FALLBACK?: boolean
 }
 
 interface NodeConfig {
@@ -30,11 +28,11 @@ export type CacheConfig =
   | ({ kind: 'standalone' } & NodeConfig)
 
 /**
- * Decide how to reach the cache, refusing unsafe production setups.
+ * Decide how to reach the cache, if one is configured.
  *
- * In production, rate limits only hold across instances with a shared cache, and
- * the cache password and limiter keys should not cross the network in
- * cleartext. Both can be waived explicitly for deployments that accept it.
+ * The cache is optional: without one, rate limits are kept in memory per
+ * instance. When one is configured in production, its password and limiter
+ * keys must not cross the network in cleartext unless explicitly allowed.
  */
 export const resolveCacheConfig = (
   env: CacheEnv,
@@ -63,12 +61,6 @@ export const resolveCacheConfig = (
   }
 
   if (env.CACHE_HOSTNAME === undefined || env.CACHE_HOSTNAME === '') {
-    if (isProduction && env.CACHE_ALLOW_MEMORY_FALLBACK !== true) {
-      throw new Error(
-        'No cache configured. Set CACHE_URL or CACHE_HOSTNAME so rate limits are shared across instances, or set CACHE_ALLOW_MEMORY_FALLBACK=true to keep per-instance limits.'
-      )
-    }
-
     return { kind: 'none' }
   }
 

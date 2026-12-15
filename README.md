@@ -179,19 +179,21 @@ The deployment needs a few environment variables to be set for it to function. T
 
 #### Cache
 
-Rate limits are only shared across instances when the app has a Redis or Valkey cache.
-In production the app refuses to start without one, and refuses a plaintext connection.
+The cache is optional.
+Without one, rate limits are kept in memory, per instance, which is fine for a single instance.
+Add a Redis or Valkey cache to share them across instances.
+In production, a configured cache must use TLS.
 
 - **Vercel**: create an [Upstash](https://upstash.com) Redis database and set `CACHE_URL` to its `rediss://` TCP connection string.
 - **AWS (ElastiCache or MemoryDB)**: set `CACHE_HOSTNAME`, `CACHE_PORT`, and `CACHE_USERNAME`/`CACHE_PASSWORD` for an ACL user.
   TLS is on by default in production.
   Set `CACHE_CLUSTER=true` for MemoryDB, ElastiCache Serverless, or any cluster-mode endpoint.
 
-To opt out, which you should only do for low-risk deployments: `CACHE_ALLOW_MEMORY_FALLBACK=true` runs without a cache (limits become per instance), and `CACHE_ALLOW_INSECURE=true` allows a plaintext connection.
+To allow a plaintext connection to the cache, which you should only do for low-risk deployments, set `CACHE_ALLOW_INSECURE=true`.
 
 #### One-click deploy
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fopengovsg%2Fstarter-kit%2Ftree%2Fmain&env=SESSION_SECRET,POSTMAN_API_KEY,CACHE_URL)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fopengovsg%2Fstarter-kit%2Ftree%2Fmain&env=SESSION_SECRET,POSTMAN_API_KEY)
 
 ## References
 
