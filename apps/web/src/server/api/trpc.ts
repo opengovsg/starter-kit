@@ -230,10 +230,20 @@ const rateLimitMiddleware = t.middleware(async ({ ctx, next, meta, path }) => {
     return await next()
   }
 
+  const ipAddress = extractIpAddress(ctx.headers)
+
+  if (ipAddress === null && ctx.session.userId === undefined) {
+    // Every such request shares one bucket. Expected for health probes that
+    // skip the edge; for user traffic, TRUSTED_PROXY_HOPS is set wrong.
+    ctx.logger.warn({
+      message: 'No client IP in x-forwarded-for, using the shared bucket',
+    })
+  }
+
   try {
     await checkRateLimit({
       key: createRateLimitFingerprint({
-        ipAddress: extractIpAddress(ctx.headers),
+        ipAddress,
         path,
         userId: ctx.session.userId,
       }),
