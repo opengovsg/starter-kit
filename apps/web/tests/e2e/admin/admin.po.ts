@@ -17,6 +17,10 @@ export class AdminPO {
     await this.page.getByRole('navigation').getByRole('button').click()
   }
 
+  async signOut() {
+    await this.page.getByRole('menuitem', { name: 'Logout' }).click()
+  }
+
   async expectLoaded() {
     await expect(
       this.page.getByText('This is the root admin page')
