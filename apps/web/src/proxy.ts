@@ -72,6 +72,7 @@ const defaultPolicy: CspPolicy = {
   'frame-ancestors': ["'none'"],
   'frame-src': ["'self'"],
   'img-src': ["'self'", 'data:', 'blob:'],
+  'object-src': ["'none'"],
   'script-src': ["'self'"],
   'style-src': ["'self'", "'unsafe-inline'"],
 }
