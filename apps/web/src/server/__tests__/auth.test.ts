@@ -4,6 +4,7 @@ import { resetTables } from '~tests/db/utils'
 import { db } from '@acme/db'
 
 import { auth } from '~/server/auth'
+import { getSessionFor } from '~/server/session'
 
 const signIn = async () => {
   const user = await db.user.create({
@@ -64,6 +65,17 @@ describe('auth sessions', () => {
     await expect(
       auth.api.getSession({ headers: requestHeaders })
     ).resolves.toBeNull()
+  })
+
+  it('fails the logout when the session row cannot be deleted', async () => {
+    const { requestHeaders } = await signIn()
+    const session = await getSessionFor(requestHeaders)
+    vi.spyOn(db.session, 'deleteMany').mockRejectedValueOnce(new Error('db'))
+
+    await expect(session.destroy()).rejects.toThrow('db')
+    await expect(
+      auth.api.getSession({ headers: requestHeaders })
+    ).resolves.not.toBeNull()
   })
 
   it('does not extend the session when it is used', async () => {
