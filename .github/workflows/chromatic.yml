@@ -57,7 +57,7 @@ jobs:
       - name: Build Storybook
         run: pnpm --filter @acme/web build-storybook --stats-json
       - name: Publish to Chromatic
-        uses: chromaui/action@2f0d984e54aea2fabf88b41e3e0da424af44ede6 # v18.16.0
+        uses: chromaui/action@2bf39c5491a49e013e1be4f110a28999b2057601 # v18.17.0
         with:
           workingDir: apps/web
           storybookBaseDir: apps/web
