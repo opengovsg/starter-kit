@@ -12,11 +12,15 @@ A type-safe database package built with Prisma, Kysely, and PostgreSQL. This pac
 
 ## Database Schema
 
-The database includes three main models:
+The database includes five models:
 
 - **User** - User accounts with email, name, and image
-- **Account** - OAuth provider accounts linked to users
-- **VerificationToken** - Email verification tokens with rate limiting
+- **Account** - How a user signs in (`providerId` + `accountId`), linked to users
+- **Session** - One row per signed-in browser. Deleting a row signs that browser out
+- **Verification** - Short-lived values for Better Auth's own flows. Empty while email OTP is the only sign-in method
+- **VerificationToken** - Email OTPs issued by the app's sign-in flow, with rate limiting
+
+`User`, `Account`, `Session` and `Verification` follow the [Better Auth schema](https://www.better-auth.com/docs/concepts/database#core-schema), which checks them when the app starts. Keep their Better Auth fields when you change these models; adding your own optional or defaulted fields is fine.
 
 ## Installation
 
@@ -112,7 +116,7 @@ const users = await db.$kysely
 const userAccounts = await db.$kysely
   .selectFrom('User')
   .innerJoin('Account', 'Account.user_id', 'User.id')
-  .select(['User.email', 'Account.provider'])
+  .select(['User.email', 'Account.providerId'])
   .execute()
 
 // Complex filtering
@@ -139,8 +143,8 @@ const result = await db.$transaction(async (tx) => {
   const account = await tx.account.create({
     data: {
       userId: user.id,
-      provider: 'google',
-      providerAccountId: 'google-id',
+      providerId: 'google',
+      accountId: 'google-id',
     },
   })
 

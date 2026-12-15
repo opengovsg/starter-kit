@@ -11,6 +11,7 @@ A technical kit to quickly build new products from
 - 🧙‍♂️ E2E typesafety with [tRPC v11](https://trpc.io)
 - ⚡ Full-stack React with [Next.js v16](https://nextjs.org)
 - 🌈 Database with [Prisma](https://www.prisma.io/)
+- 🔑 Email OTP sign-in, with sessions by [Better Auth](https://www.better-auth.com/)
 - ⚙️ VSCode extensions
 - 🎨 Oxlint + Oxfmt
 - 💚 CI setup using GitHub Actions:

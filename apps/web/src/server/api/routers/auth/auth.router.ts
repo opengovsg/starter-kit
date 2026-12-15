@@ -3,9 +3,9 @@ import { emailAuthRouter } from './auth.email.router'
 
 export const authRouter = createTRPCRouter({
   email: emailAuthRouter,
-  logout: publicProcedure.mutation(({ ctx }) => {
+  logout: publicProcedure.mutation(async ({ ctx }) => {
     const { sessionId, userId } = ctx.session
-    ctx.session.destroy()
+    await ctx.session.destroy()
 
     if (
       sessionId !== undefined &&

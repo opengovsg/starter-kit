@@ -1,15 +1,12 @@
-import { randomUUID } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { sealData } from 'iron-session'
 import type { Role } from '~tests/e2e/helpers/auth'
 import { storageStateFor, TEST_EMAILS } from '~tests/e2e/helpers/auth'
 
 import { db } from '@acme/db'
 
-import type { SessionData } from '~/server/session-options'
-import { sessionOptions } from '~/server/session-options'
+import { auth } from '~/server/auth'
 
 export const mintStorageState = async ({
   role,
@@ -23,26 +20,34 @@ export const mintStorageState = async ({
     where: { email: TEST_EMAILS[role] },
   })
 
-  const session: SessionData = { sessionId: randomUUID(), userId: user.id }
-
-  const value = await sealData(session, {
-    password: sessionOptions.password,
-    ttl: sessionOptions.ttl,
+  // Creates a real session row and returns the cookie the app would set.
+  const { headers } = await auth.api.createSessionForUser({
+    body: { userId: user.id },
+    returnHeaders: true,
   })
 
-  const url = new URL(baseURL)
+  const [cookie, ...attributes] = (headers.getSetCookie()[0] ?? '').split('; ')
+  const separator = cookie?.indexOf('=') ?? -1
+
+  if (cookie === undefined || separator === -1) {
+    throw new Error('better-auth did not set a session cookie')
+  }
+
+  const maxAge = attributes
+    .find((attribute) => attribute.startsWith('Max-Age='))
+    ?.slice('Max-Age='.length)
 
   const storageState = {
     cookies: [
       {
-        domain: url.hostname,
-        expires: Math.floor(Date.now() / 1000) + sessionOptions.ttl,
-        httpOnly: sessionOptions.cookieOptions.httpOnly,
-        name: sessionOptions.cookieName,
-        path: sessionOptions.cookieOptions.path,
+        domain: new URL(baseURL).hostname,
+        expires: Math.floor(Date.now() / 1000) + Number(maxAge),
+        httpOnly: true,
+        name: cookie.slice(0, separator),
+        path: '/',
         sameSite: 'Lax' as const,
-        secure: sessionOptions.cookieOptions.secure,
-        value,
+        secure: attributes.includes('Secure'),
+        value: cookie.slice(separator + 1),
       },
     ],
     origins: [],

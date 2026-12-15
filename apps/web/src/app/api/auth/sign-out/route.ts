@@ -5,6 +5,6 @@ import { getSession } from '~/server/session'
 
 export const POST = async () => {
   const session = await getSession()
-  session.destroy()
+  await session.destroy()
   redirect(LOGIN_ROUTE)
 }
