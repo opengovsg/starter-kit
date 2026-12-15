@@ -1,7 +1,8 @@
+import { TRPCError } from '@trpc/server'
 import { add } from 'date-fns/add'
 
 import '../../mail/__mocks__/mail.service'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mock, mockDeep } from 'vitest-mock-extended'
 import { resetTables } from '~tests/db/utils'
 
@@ -13,10 +14,16 @@ import * as mailService from '../../mail/mail.service'
 import { emailLogin, emailVerifyOtp } from '../auth.service'
 import { createAuthToken, createVfnIdentifier } from '../auth.utils'
 
+import { env } from '~/env'
 import {
   ssCreatePkceChallenge,
   ssCreatePkceVerifier,
 } from '~/lib/pkce/server-pkce'
+import {
+  OTP_MAX_PER_WINDOW,
+  OTP_RESEND_COOLDOWN_SECONDS,
+  OTP_WINDOW_SECONDS,
+} from '~/validators/auth'
 
 const mockedMailService = mock(mailService)
 const logger = mockDeep<Logger>()
@@ -31,6 +38,15 @@ const loginAndGetOtp = async (params: Parameters<typeof emailLogin>[0]) => {
   return OTP_IN_EMAIL_REGEX.exec(body)?.groups?.otp ?? ''
 }
 
+const TOO_MANY_OTP_REQUESTS_MESSAGE = 'Too many OTP requests for this email.'
+
+// Moves the clock past the per-recipient resend cooldown
+const waitOutCooldown = () => {
+  vi.setSystemTime(
+    add(new Date(), { seconds: OTP_RESEND_COOLDOWN_SECONDS + 1 })
+  )
+}
+
 const INVALID_OR_EXPIRED_MESSAGE = 'Token is invalid or has expired'
 
 const WRONG_OTP_OR_REUSED_MESSAGE =
@@ -39,6 +55,13 @@ const WRONG_OTP_OR_REUSED_MESSAGE =
 describe('auth.service', () => {
   beforeEach(async () => {
     await resetTables(['VerificationToken', 'User', 'Account'])
+    mockedMailService.sendMail.mockClear()
+    // Fake only Date so the cooldown can be skipped without stalling DB I/O
+    vi.useFakeTimers({ toFake: ['Date'] })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   describe(emailLogin, () => {
@@ -73,6 +96,7 @@ describe('auth.service', () => {
       const codeChallenge = 'test-codeChallenge-123'
 
       await emailLogin({ codeChallenge, email })
+      waitOutCooldown()
 
       await expect(emailLogin({ codeChallenge, email })).rejects.toThrow(
         'Please refresh and try again.'
@@ -85,6 +109,7 @@ describe('auth.service', () => {
       const codeChallenge2 = 'test-codeChallenge-2'
 
       await emailLogin({ codeChallenge: codeChallenge1, email })
+      waitOutCooldown()
       await emailLogin({ codeChallenge: codeChallenge2, email })
 
       // Should have two records with different codeChallenges
@@ -109,6 +134,143 @@ describe('auth.service', () => {
       expect(token1).toBeDefined()
       expect(token2).toBeDefined()
       expect(token1?.token).not.toBe(token2?.token)
+    })
+  })
+
+  describe('emailLogin per-recipient throttle', () => {
+    const email = 'victim@example.com'
+
+    // Requests OTPs one after another, each past the resend cooldown, and
+    // returns 'sent' or the error code for each request
+    const requestOtpsPastCooldown = async (count: number) => {
+      const outcomes: string[] = []
+
+      for (const i of Array.from({ length: count }, (_, n) => n)) {
+        waitOutCooldown()
+
+        // oxlint-disable-next-line eslint/no-await-in-loop -- each request must see the rows of the previous one
+        const [result] = await Promise.allSettled([
+          emailLogin({ codeChallenge: `challenge-${i}`, email }),
+        ])
+
+        if (result.status === 'fulfilled') {
+          outcomes.push('sent')
+        } else {
+          outcomes.push(
+            result.reason instanceof TRPCError ? result.reason.code : 'other'
+          )
+        }
+      }
+
+      return outcomes
+    }
+
+    it('should reject a new OTP within the resend cooldown', async () => {
+      await emailLogin({ codeChallenge: 'challenge-1', email })
+
+      await expect(
+        emailLogin({ codeChallenge: 'challenge-2', email })
+      ).rejects.toMatchObject({
+        code: 'TOO_MANY_REQUESTS',
+        message: expect.stringContaining(TOO_MANY_OTP_REQUESTS_MESSAGE),
+      })
+      expect(mockedMailService.sendMail).toHaveBeenCalledOnce()
+      await expect(
+        db.verificationToken.count({ where: { email } })
+      ).resolves.toBe(1)
+    })
+
+    it('should send at most the allowed OTPs per window', async () => {
+      const outcomes = await requestOtpsPastCooldown(OTP_MAX_PER_WINDOW + 3)
+
+      expect(outcomes).toStrictEqual([
+        ...Array.from({ length: OTP_MAX_PER_WINDOW }).fill('sent'),
+        ...Array.from({ length: 3 }).fill('TOO_MANY_REQUESTS'),
+      ])
+      expect(mockedMailService.sendMail).toHaveBeenCalledTimes(
+        OTP_MAX_PER_WINDOW
+      )
+      await expect(
+        db.verificationToken.count({ where: { email } })
+      ).resolves.toBe(OTP_MAX_PER_WINDOW)
+    })
+
+    it('should cap concurrent requests for one email', async () => {
+      const results = await Promise.allSettled(
+        Array.from(
+          { length: 10 },
+          async (_, i) =>
+            await emailLogin({ codeChallenge: `concurrent-${i}`, email })
+        )
+      )
+
+      expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1)
+      expect(mockedMailService.sendMail).toHaveBeenCalledOnce()
+    })
+
+    it('should allow OTPs again once the window has passed', async () => {
+      await requestOtpsPastCooldown(OTP_MAX_PER_WINDOW)
+
+      vi.setSystemTime(add(new Date(), { seconds: OTP_WINDOW_SECONDS }))
+
+      await expect(
+        emailLogin({ codeChallenge: 'challenge-after-window', email })
+      ).resolves.toBeDefined()
+    })
+
+    it('should purge rows past expiry and the window', async () => {
+      const stale = add(new Date(), {
+        seconds: -Math.max(env.OTP_EXPIRY, OTP_WINDOW_SECONDS) - 1,
+      })
+
+      await db.verificationToken.createMany({
+        data: [
+          { email, identifier: 'stale-1', issuedAt: stale, token: 'x' },
+          { email, identifier: 'stale-2', issuedAt: stale, token: 'x' },
+          {
+            email: 'other@example.com',
+            identifier: 'stale-other',
+            issuedAt: stale,
+            token: 'x',
+          },
+        ],
+      })
+
+      await emailLogin({ codeChallenge: 'fresh', email })
+
+      const identifiers = await db.verificationToken.findMany({
+        select: { identifier: true },
+        where: { email },
+      })
+
+      expect(identifiers).toStrictEqual([
+        { identifier: createVfnIdentifier({ codeChallenge: 'fresh', email }) },
+      ])
+      // Only the requesting email's rows are purged
+      await expect(
+        db.verificationToken.count({ where: { email: 'other@example.com' } })
+      ).resolves.toBe(1)
+    })
+
+    it('should share one budget across +tag and case variants of a mailbox', async () => {
+      await emailLogin({ codeChallenge: 'challenge-1', email })
+
+      await expect(
+        emailLogin({
+          codeChallenge: 'challenge-2',
+          email: 'Victim+1@Example.com',
+        })
+      ).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' })
+      expect(mockedMailService.sendMail).toHaveBeenCalledOnce()
+    })
+
+    it('should not throttle a different email', async () => {
+      await emailLogin({ codeChallenge: 'challenge-1', email })
+
+      await expect(
+        emailLogin({ codeChallenge: 'challenge-1', email: 'other@example.com' })
+      ).resolves.toBeDefined()
+      expect(mockedMailService.sendMail).toHaveBeenCalledTimes(2)
     })
   })
 
@@ -213,6 +375,7 @@ describe('auth.service', () => {
       const oldDate = add(new Date(), { seconds: -700 })
       await db.verificationToken.create({
         data: {
+          email,
           identifier: vfnIdentifier,
           issuedAt: oldDate,
           token: hashedToken,

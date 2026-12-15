@@ -26,9 +26,15 @@ generator kysely {
 
 model VerificationToken {
   identifier String   @id
+  // Recipient mailbox (lowercased, +tag stripped), so issuance can be
+  // throttled per mailbox. The default keeps rows from older deployments
+  // valid during a rolling deploy or rollback.
+  email      String   @default("")
   token      String
   attempts   Int      @default(0)
   issuedAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([email, issuedAt])
 }
 
 model User {

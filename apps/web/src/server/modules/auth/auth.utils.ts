@@ -27,6 +27,18 @@ export const createVfnIdentifier = ({
   // Use a JSON stringified array to avoid ambiguity, avoids string concatenation issues
   JSON.stringify([email, codeChallenge])
 
+/**
+ * The mailbox an address delivers to, for throttling. Mail servers such as
+ * Microsoft 365 deliver `name+anything@domain` to `name@domain`, so each `+tag`
+ * variant must share one budget.
+ */
+export const toMailbox = (email: string) => {
+  const [local = '', domain = ''] = email.toLowerCase().split('@')
+  const tagStart = local.indexOf('+')
+
+  return `${tagStart === -1 ? local : local.slice(0, tagStart)}@${domain}`
+}
+
 const createTokenHash = async ({
   token,
   email,
