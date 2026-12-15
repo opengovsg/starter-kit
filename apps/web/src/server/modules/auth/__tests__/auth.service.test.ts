@@ -233,6 +233,8 @@ describe('auth.service', () => {
             issuedAt: stale,
             token: 'x',
           },
+          // Written before the email column existed
+          { identifier: 'stale-legacy', issuedAt: stale, token: 'x' },
         ],
       })
 
@@ -246,10 +248,13 @@ describe('auth.service', () => {
       expect(identifiers).toStrictEqual([
         { identifier: createVfnIdentifier({ codeChallenge: 'fresh', email }) },
       ])
-      // Only the requesting email's rows are purged
+      // Only the requesting email's rows and legacy rows are purged
       await expect(
         db.verificationToken.count({ where: { email: 'other@example.com' } })
       ).resolves.toBe(1)
+      await expect(
+        db.verificationToken.count({ where: { email: '' } })
+      ).resolves.toBe(0)
     })
 
     it('should share one budget across +tag and case variants of a mailbox', async () => {
