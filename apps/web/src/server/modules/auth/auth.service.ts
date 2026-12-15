@@ -50,12 +50,10 @@ export const emailLogin = async ({
       const windowStart = sub(now, { seconds: OTP_WINDOW_SECONDS })
 
       // Rows past both expiry and the throttle window serve no purpose, so
-      // this caps the rows kept per recipient at OTP_MAX_PER_WINDOW. Rows
-      // written before the email column existed have email '' and are
-      // purged alongside, so that backlog drains too.
+      // this caps the rows kept per recipient at OTP_MAX_PER_WINDOW.
       await tx.verificationToken.deleteMany({
         where: {
-          email: { in: [mailbox, ''] },
+          email: mailbox,
           issuedAt: {
             lt: min([windowStart, sub(now, { seconds: env.OTP_EXPIRY })]),
           },
