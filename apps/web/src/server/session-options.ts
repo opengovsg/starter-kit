@@ -7,10 +7,19 @@ export interface SessionData {
   sessionId?: string
 }
 
-export const sessionOptions: SessionOptions = {
-  cookieName: 'auth.session-token',
+const secure = env.NODE_ENV !== 'development' && env.NODE_ENV !== 'test'
+
+export const sessionOptions = {
+  // `__Host-` makes browsers reject the cookie unless it is Secure, has
+  // Path=/ and no Domain, so a sibling subdomain cannot plant or shadow it.
+  // Browsers drop `__Host-` cookies without Secure, so plain-http local dev
+  // keeps the unprefixed name.
+  cookieName: secure ? '__Host-auth.session-token' : 'auth.session-token',
   cookieOptions: {
-    secure: env.NODE_ENV !== 'development' && env.NODE_ENV !== 'test',
+    httpOnly: true,
+    path: '/',
+    sameSite: 'lax',
+    secure,
   },
   password: {
     '1': env.SESSION_SECRET,
@@ -19,4 +28,4 @@ export const sessionOptions: SessionOptions = {
     // This allows password rotation.
   },
   ttl: 60 * 60 * 24 * 7,
-}
+} satisfies SessionOptions

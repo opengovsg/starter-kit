@@ -36,12 +36,12 @@ export const mintStorageState = async ({
     cookies: [
       {
         domain: url.hostname,
-        expires: Math.floor(Date.now() / 1000) + (sessionOptions.ttl ?? 0),
-        httpOnly: true,
+        expires: Math.floor(Date.now() / 1000) + sessionOptions.ttl,
+        httpOnly: sessionOptions.cookieOptions.httpOnly,
         name: sessionOptions.cookieName,
-        path: '/',
+        path: sessionOptions.cookieOptions.path,
         sameSite: 'Lax' as const,
-        secure: url.protocol === 'https:',
+        secure: sessionOptions.cookieOptions.secure,
         value,
       },
     ],
