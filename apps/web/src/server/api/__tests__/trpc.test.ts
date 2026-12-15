@@ -1,5 +1,5 @@
 import { TRPCError } from '@trpc/server'
-import { serialize } from 'superjson'
+import { serialize, stringify } from 'superjson'
 import { describe, expect, it } from 'vitest'
 
 import { createTRPCRouter } from '../trpc'
@@ -122,7 +122,7 @@ describe('tRPC input deserialize', () => {
 
     expect(() => {
       inputTransformer.deserialize(payload)
-    }).toThrow(TypeError)
+    }).toThrow(TRPCError)
     expect(performance.now() - start).toBeLessThan(100)
   })
 
@@ -161,11 +161,11 @@ describe('tRPC input deserialize', () => {
 
     expect(() => {
       inputTransformer.deserialize(payload)
-    }).toThrow(RangeError)
+    }).toThrow(TRPCError)
     expect(performance.now() - start).toBeLessThan(100)
   })
 
-  it('still restores Dates, bigints, undefined, and shared references', () => {
+  it('still restores Dates, bigints, undefined, and shared values as copies', () => {
     const shared = { at: new Date(0) }
 
     const input = {
@@ -175,7 +175,11 @@ describe('tRPC input deserialize', () => {
       set: shared,
     }
 
-    const output: unknown = inputTransformer.deserialize(serialize(input))
+    // Round-trip through JSON text, as the request body does, so the shared
+    // value arrives as two separate copies.
+    const output: unknown = inputTransformer.deserialize(
+      JSON.parse(stringify(input))
+    )
 
     expect(output).toStrictEqual(input)
 
@@ -183,6 +187,52 @@ describe('tRPC input deserialize', () => {
       throw new Error('expected deserialized object with map')
     }
 
-    expect(output.map[0]).toBe('set' in output ? output.set : undefined)
+    expect(output.map[0]).not.toBe('set' in output ? output.set : undefined)
+  })
+
+  it('rejects an annotation past the end of an array, before reading it', () => {
+    const payload = {
+      json: { a: [] },
+      meta: { values: { a: ['Date', { [2 ** 32 - 2]: ['undefined'] }] } },
+    }
+
+    const start = performance.now()
+
+    expect(() => {
+      inputTransformer.deserialize(payload)
+    }).toThrow(TRPCError)
+    expect(performance.now() - start).toBeLessThan(100)
+  })
+
+  it('ignores referentialEqualities that would alias a 2^30-node DAG', () => {
+    const depth = 30
+
+    const payload = {
+      json: Object.fromEntries(
+        Array.from({ length: depth + 1 }, (_, i) => [i, { l: {}, r: {} }])
+      ),
+      meta: {
+        referentialEqualities: Object.fromEntries(
+          Array.from({ length: depth }, (_, i) => [i + 1, [`${i}.l`, `${i}.r`]])
+        ),
+      },
+    }
+
+    const expected = JSON.stringify(payload.json)
+    const start = performance.now()
+
+    const output = inputTransformer.deserialize(payload)
+
+    expect(JSON.stringify(output)).toBe(expected)
+    expect(performance.now() - start).toBeLessThan(100)
+  })
+
+  it('ignores referentialEqualities that would make the root a cycle', () => {
+    const output: unknown = inputTransformer.deserialize({
+      json: { self: {} },
+      meta: { referentialEqualities: [['self']] },
+    })
+
+    expect(output).toStrictEqual({ self: {} })
   })
 })

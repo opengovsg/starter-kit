@@ -8,9 +8,7 @@ type UntrustedAnnotation =
   | UntrustedAnnotation[]
   | { [key: string]: UntrustedAnnotation }
 
-const isBranch = (
-  value: UntrustedAnnotation | undefined
-): value is UntrustedAnnotation[] | { [key: string]: UntrustedAnnotation } =>
+const isBranch = <T>(value: T): value is Extract<T, object> =>
   typeof value === 'object' && value !== null
 
 // superjson rebuilds a Set or Map one key at a time (getNthKey), so many paths
@@ -68,6 +66,32 @@ const annotationError = (
   return visit(values, 0)
 }
 
+// superjson writes an annotation at whatever array index its path names, so
+// `{ a: [] }` with the path `a.4294967294` grows `a` to 2^32 - 1 slots, which a
+// parent annotation such as Date then reads one by one. Every index a real
+// client annotates is already in the JSON, so a locked array turns such a
+// write into a TypeError instead.
+// Zod's z.array() hands procedures a fresh array, but values that pass through
+// z.unknown(), z.any() or an unvalidated input stay locked: copy before push().
+const lockArrays = (json: SuperJSONResult['json']) => {
+  const pending = [json]
+
+  // ponytail: no visited set, JSON.parse output is a tree and cannot cycle.
+  while (pending.length > 0) {
+    const value = pending.pop()
+
+    if (isBranch(value)) {
+      if (Array.isArray(value)) {
+        Object.preventExtensions(value)
+      }
+
+      for (const child of Object.values(value)) {
+        pending.push(child)
+      }
+    }
+  }
+}
+
 export const deserializeInput = (input: SuperJSONResult) => {
   const reason = annotationError(input.meta?.values)
 
@@ -78,5 +102,26 @@ export const deserializeInput = (input: SuperJSONResult) => {
     })
   }
 
-  return deserialize(input)
+  lockArrays(input.json)
+
+  try {
+    return deserialize(
+      {
+        json: input.json,
+        // superjson applies referentialEqualities unchecked, so ~400 bytes of
+        // them alias one object into a 2^30-node DAG or make the root a cycle.
+        // The client serializes with dedupe off, so json already holds a full
+        // copy of every shared value and dropping them only loses identity.
+        meta: input.meta && { ...input.meta, referentialEqualities: undefined },
+      },
+      // In place, so superjson does not copy the arrays lockArrays locked.
+      { inPlace: true }
+    )
+  } catch (error) {
+    throw new TRPCError({
+      cause: error,
+      code: 'BAD_REQUEST',
+      message: 'Invalid input',
+    })
+  }
 }
