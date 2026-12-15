@@ -1,6 +1,8 @@
 import { TRPCError } from '@trpc/server'
 import { add } from 'date-fns/add'
 import { format } from 'date-fns/format'
+import { min } from 'date-fns/min'
+import { sub } from 'date-fns/sub'
 
 import type { Logger } from '@acme/logging'
 
@@ -12,12 +14,18 @@ import {
   createVfnIdentifier,
   createVfnPrefix,
   isValidToken,
+  toMailbox,
 } from './auth.utils'
 
 import { Prisma } from '@acme/db/client'
 import { env } from '~/env'
 import { ssCreatePkceChallenge } from '~/lib/pkce/server-pkce'
 import { getBaseUrl } from '~/utils/get-base-url'
+import {
+  OTP_MAX_PER_WINDOW,
+  OTP_RESEND_COOLDOWN_SECONDS,
+  OTP_WINDOW_SECONDS,
+} from '~/validators/auth'
 
 export const emailLogin = async ({
   email,
@@ -29,19 +37,66 @@ export const emailLogin = async ({
   const identifier = createVfnIdentifier({ codeChallenge, email })
   const { token, hashedToken } = await createAuthToken({ codeChallenge, email })
 
+  const mailbox = toMailbox(email)
   let issuedAt: Date
 
   try {
-    ;({ issuedAt } = await db.verificationToken.create({
-      data: {
-        identifier,
-        issuedAt: new Date(),
-        token: hashedToken,
-      },
-      select: {
-        issuedAt: true,
-      },
-    }))
+    issuedAt = await db.$transaction(async (tx) => {
+      // Serialise issuance per mailbox so concurrent requests cannot all
+      // pass the checks below before any of them inserts.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`otp-issue:${mailbox}`}, 0))`
+
+      const now = new Date()
+      const windowStart = sub(now, { seconds: OTP_WINDOW_SECONDS })
+
+      // Rows past both expiry and the throttle window serve no purpose, so
+      // this caps the rows kept per recipient at OTP_MAX_PER_WINDOW. Rows
+      // written before the email column existed have email '' and are
+      // purged alongside, so that backlog drains too.
+      await tx.verificationToken.deleteMany({
+        where: {
+          email: { in: [mailbox, ''] },
+          issuedAt: {
+            lt: min([windowStart, sub(now, { seconds: env.OTP_EXPIRY })]),
+          },
+        },
+      })
+
+      const recent = await tx.verificationToken.aggregate({
+        _count: true,
+        _max: { issuedAt: true },
+        where: { email: mailbox, issuedAt: { gte: windowStart } },
+      })
+
+      const latest = recent._max.issuedAt
+
+      if (
+        recent._count >= OTP_MAX_PER_WINDOW ||
+        (latest !== null &&
+          latest > sub(now, { seconds: OTP_RESEND_COOLDOWN_SECONDS }))
+      ) {
+        // Same message either way, and nothing about whether an account exists
+        throw new TRPCError({
+          code: 'TOO_MANY_REQUESTS',
+          message:
+            'Too many OTP requests for this email. Please wait a while before requesting a new OTP.',
+        })
+      }
+
+      const created = await tx.verificationToken.create({
+        data: {
+          email: mailbox,
+          identifier,
+          issuedAt: now,
+          token: hashedToken,
+        },
+        select: {
+          issuedAt: true,
+        },
+      })
+
+      return created.issuedAt
+    })
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
