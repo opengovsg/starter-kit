@@ -12,5 +12,10 @@
     "plugins": [{ "name": "next" }]
   },
   "include": [".", ".next/types/**/*.ts", ".storybook/**/*"],
-  "exclude": ["node_modules", "public/mockServiceWorker.js", ".next"]
+  "exclude": [
+    "node_modules",
+    "public/mockServiceWorker.js",
+    ".next",
+    "storybook-static"
+  ]
 }
