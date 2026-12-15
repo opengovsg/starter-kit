@@ -25,6 +25,8 @@ jobs:
     # Set job outputs to values from filter step
     outputs:
       web: ${{ steps.filter.outputs.web }}
+      # Fork PRs and Dependabot runs get no secrets, so the web job skips.
+      has-token: ${{ secrets.CHROMATIC_WEB_PROJECT_TOKEN != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,27 +41,29 @@ jobs:
   web:
     timeout-minutes: 30
     needs: [changes]
-    # Only run if the user is not a bot and has changes
-    if: ${{ !endsWith(github.actor , 'bot') && !endsWith(github.actor, '[bot]') && needs.changes.outputs.web == 'true' }}
+    # Only run if the user is not a bot, has changes, and the token exists
+    if: ${{ !endsWith(github.actor , 'bot') && !endsWith(github.actor, '[bot]') && needs.changes.outputs.web == 'true' && needs.changes.outputs.has-token == 'true' }}
     runs-on: ubuntu-latest
-    env:
-      CHROMATIC_WEB_PROJECT_TOKEN: ${{ secrets.CHROMATIC_WEB_PROJECT_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: env.CHROMATIC_WEB_PROJECT_TOKEN != ''
         with:
           persist-credentials: false
           fetch-depth: 0 # Required for v5
       - name: Setup
-        if: env.CHROMATIC_WEB_PROJECT_TOKEN != ''
         uses: ./tooling/github/setup
+      # Build here rather than inside the Chromatic action, so the PR's
+      # Storybook build never runs with the project token in its env.
+      # --stats-json writes preview-stats.json for TurboSnap (onlyChanged).
+      - name: Build Storybook
+        run: pnpm --filter @acme/web build-storybook --stats-json
       - name: Publish to Chromatic
-        if: env.CHROMATIC_WEB_PROJECT_TOKEN != ''
         uses: chromaui/action@2f0d984e54aea2fabf88b41e3e0da424af44ede6 # v18.16.0
         with:
           workingDir: apps/web
           storybookBaseDir: apps/web
-          projectToken: ${{ env.CHROMATIC_WEB_PROJECT_TOKEN }}
+          # Relative to workingDir
+          storybookBuildDir: storybook-static
+          projectToken: ${{ secrets.CHROMATIC_WEB_PROJECT_TOKEN }}
           onlyChanged: true
           exitOnceUploaded: true
           autoAcceptChanges: main
