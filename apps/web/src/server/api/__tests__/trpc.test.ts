@@ -9,6 +9,8 @@ const isObject = (value: unknown): value is object =>
 
 const inputTransformer = createTRPCRouter({})._def._config.transformer.input
 
+const LONG = 'a'.repeat(1_000_000)
+
 describe('tRPC input deserialize', () => {
   it('rejects a Set built to make superjson quadratic, before walking it', () => {
     const n = 8000
@@ -64,26 +66,19 @@ describe('tRPC input deserialize', () => {
     }).toThrow('Input is too complex')
   })
 
-  it('rejects a set annotation in the first array child', () => {
+  // 'undefined' accepts any value, so only the no-children rule can reject.
+  it.each([
+    ['an object', { a: ['undefined', { 0: ['Date'] }] }],
+    ['an array', { a: ['undefined', [['Date']]] }],
+  ])('rejects children given as %s under a typed annotation', (_l, values) => {
     const payload = {
-      json: [{ s: [1, 2] }],
-      meta: { values: ['Date', [{ s: ['set'] }]] },
+      json: { a: ['2020-01-01T00:00:00.000Z'] },
+      meta: { v: 1, values },
     }
 
     expect(() => {
       inputTransformer.deserialize(payload)
-    }).toThrow('Input must not contain a Set or Map')
-  })
-
-  it('rejects a set annotation nested past the first two children', () => {
-    const payload = {
-      json: { o: { 2: [1, 2] } },
-      meta: { values: { o: ['number', [null, null, ['set']]] } },
-    }
-
-    expect(() => {
-      inputTransformer.deserialize(payload)
-    }).toThrow('Input must not contain a Set or Map')
+    }).toThrow('Input has an invalid annotation')
   })
 
   it.each([
@@ -92,7 +87,7 @@ describe('tRPC input deserialize', () => {
   ])('rejects a %s', (_label, value) => {
     expect(() => {
       inputTransformer.deserialize(serialize(value))
-    }).toThrow('Input must not contain a Set or Map')
+    }).toThrow('Input contains an unsupported type')
   })
 
   it.each([
@@ -126,10 +121,162 @@ describe('tRPC input deserialize', () => {
     expect(performance.now() - start).toBeLessThan(100)
   })
 
-  it('still restores a real typed array', () => {
-    const value = new Float64Array([1, 2, 3])
-
+  it.each([
+    ['Float64Array', new Float64Array([1, Number.NaN, -0])],
+    ['BigInt64Array', { a: [new BigInt64Array([1n, -2n])] }],
+    ['special numbers', [Number.NaN, Number.POSITIVE_INFINITY, -0]],
+  ])('still restores a %s', (_label, value) => {
     expect(inputTransformer.deserialize(serialize(value))).toStrictEqual(value)
+  })
+
+  it.each(['00', '0x0', '0e0', ' 0', '+0'])(
+    'rejects the non-canonical array index %j',
+    (key) => {
+      const payload = {
+        json: { a: ['2020-01-01T00:00:00.000Z'] },
+        meta: { v: 1, values: { a: { [key]: ['Date'] } } },
+      }
+
+      expect(() => {
+        inputTransformer.deserialize(payload)
+      }).toThrow('Input has an invalid annotation')
+    }
+  )
+
+  it('rejects one path split across annotation levels twice', () => {
+    const payload = {
+      json: { a: { b: '2020-01-01T00:00:00.000Z' } },
+      meta: { v: 1, values: { 'a.b': ['Date'], a: { b: ['Date'] } } },
+    }
+
+    expect(() => {
+      inputTransformer.deserialize(payload)
+    }).toThrow('Input has an invalid annotation')
+  })
+
+  it('rejects thousands of annotations on one large string in milliseconds', () => {
+    // Every key reads as index 0 through +key.
+    const spellings = Array.from({ length: 10_000 }, (_, i) => `0e${i}`)
+
+    const payload = {
+      json: { a: [`http://a.com/${LONG}`] },
+      meta: {
+        v: 1,
+        values: { a: Object.fromEntries(spellings.map((s) => [s, ['URL']])) },
+      },
+    }
+
+    const start = performance.now()
+
+    expect(() => {
+      inputTransformer.deserialize(payload)
+    }).toThrow(TRPCError)
+    expect(performance.now() - start).toBeLessThan(100)
+  })
+
+  it.each([
+    ['URL', { json: 'http://a.com', meta: { values: ['URL'] } }],
+    ['regexp', { json: '/a/', meta: { values: ['regexp'] } }],
+    ['Error', { json: { message: 'x' }, meta: { values: ['Error'] } }],
+    ['class', { json: {}, meta: { values: [['class', 'X']] } }],
+  ])('rejects a %s annotation', (_label, payload) => {
+    expect(() => {
+      inputTransformer.deserialize(payload)
+    }).toThrow('Input contains an unsupported type')
+  })
+
+  it.each([
+    [
+      'oversized bigint',
+      { json: '9'.repeat(1001), meta: { values: ['bigint'] } },
+    ],
+    [
+      'oversized typed-array element',
+      {
+        json: ['9'.repeat(1001)],
+        meta: { values: [['typed-array', 'BigInt64Array']] },
+      },
+    ],
+    ['non-string Date', { json: [LONG], meta: { values: ['Date'] } }],
+    ['missing key', { json: {}, meta: { values: { a: ['undefined'] } } }],
+    [
+      'path through a string',
+      { json: { a: 'x' }, meta: { values: { 'a.length': ['undefined'] } } },
+    ],
+  ])('rejects an annotation on a %s', (_label, payload) => {
+    expect(() => {
+      inputTransformer.deserialize(payload)
+    }).toThrow('Input has an invalid annotation')
+  })
+
+  it.each([null, undefined, 1, 'x', []])(
+    'rejects a %j body as a bad request, not a server error',
+    (body) => {
+      expect(() => {
+        inputTransformer.deserialize(body)
+      }).toThrow(expect.objectContaining({ code: 'BAD_REQUEST' }))
+    }
+  )
+
+  it.each([
+    ['string', 'x'.repeat(1_000_000)],
+    ['array', Array.from({ length: 1_000_000 }).fill(0)],
+  ])('ignores a large %s meta without copying it', (_label, meta) => {
+    const start = performance.now()
+
+    expect(inputTransformer.deserialize({ json: 1, meta })).toBe(1)
+    expect(performance.now() - start).toBeLessThan(100)
+  })
+
+  it('restores values under keys that contain dots and backslashes', () => {
+    const value = { 'a.b': new Date(0), 'c\\d': { 'e.\\': 1n } }
+
+    expect(
+      inputTransformer.deserialize(JSON.parse(stringify(value)))
+    ).toStrictEqual(value)
+  })
+
+  // Legacy paths read `x\\.y` as the key `x\.y`; v1 reads it as `x\` then `y`.
+  it('applies paths the v1 way the guard checked, whatever meta.v says', () => {
+    const output: unknown = inputTransformer.deserialize({
+      json: { 'x\\': { y: '1' }, 'x\\.y': '9'.repeat(1_000_000) },
+      meta: { v: 0, values: { 'x\\\\.y': ['bigint'] } },
+    })
+
+    expect(output).toStrictEqual({
+      'x\\': { y: 1n },
+      'x\\.y': '9'.repeat(1_000_000),
+    })
+  })
+
+  it.each([0, undefined])(
+    'rejects an invalid path escape when meta.v is %j',
+    (v) => {
+      const payload = {
+        json: { 'a\\x': '1' },
+        meta: { v, values: { 'a\\x': ['bigint'] } },
+      }
+
+      expect(() => {
+        inputTransformer.deserialize(payload)
+      }).toThrow('Input has an invalid annotation')
+    }
+  )
+
+  it('counts null annotation children toward the node limit', () => {
+    const keys = Array.from({ length: 10_001 }, (_, i) => `k${i}`)
+
+    const payload = {
+      json: Object.fromEntries(keys.map((key) => [key, 1])),
+      meta: {
+        v: 1,
+        values: Object.fromEntries(keys.map((key) => [key, null])),
+      },
+    }
+
+    expect(() => {
+      inputTransformer.deserialize(payload)
+    }).toThrow('Input is too complex')
   })
 
   it('deserializes input that has no meta', () => {
@@ -190,17 +337,17 @@ describe('tRPC input deserialize', () => {
     expect(output.map[0]).not.toBe('set' in output ? output.set : undefined)
   })
 
-  it('rejects an annotation past the end of an array, before reading it', () => {
-    const payload = {
-      json: { a: [] },
-      meta: { values: { a: ['Date', { [2 ** 32 - 2]: ['undefined'] }] } },
-    }
+  it.each([
+    ['far past the end', { a: [] }, `a.${2 ** 32 - 2}`],
+    ['at the length', { a: ['x'] }, 'a.1'],
+  ])('rejects an array index %s, before writing it', (_label, json, key) => {
+    const payload = { json, meta: { v: 1, values: { [key]: ['undefined'] } } }
 
     const start = performance.now()
 
     expect(() => {
       inputTransformer.deserialize(payload)
-    }).toThrow(TRPCError)
+    }).toThrow('Input has an invalid annotation')
     expect(performance.now() - start).toBeLessThan(100)
   })
 
