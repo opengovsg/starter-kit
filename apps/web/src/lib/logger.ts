@@ -18,7 +18,7 @@ export const createLogger = ({
   createBaseLogger({
     clientIp: extractIpAddress(headers),
     clientVersion: headers.get(APP_VERSION_HEADER_KEY) ?? undefined,
-    // Iron-session id, bound as correlation_id so every line of a session's
+    // Session id, bound as correlation_id so every line of a session's
     // activity can be grouped back to the session that produced it.
     correlationId: sessionId,
     path,

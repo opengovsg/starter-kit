@@ -28,10 +28,12 @@ export const loginUserByEmail = async (rawEmail: string, logger?: Logger) => {
       tx.user.upsert({
         create: {
           email,
+          emailVerified: true,
           lastLogin: new Date(),
         },
         select: defaultUserSelect,
         update: {
+          emailVerified: true,
           lastLogin: new Date(),
         },
         where: { email },
@@ -40,15 +42,15 @@ export const loginUserByEmail = async (rawEmail: string, logger?: Logger) => {
 
     await tx.account.upsert({
       create: {
-        provider: AccountProvider.Email,
-        providerAccountId: email,
+        accountId: email,
+        providerId: AccountProvider.Email,
         userId: transactionUser.id,
       },
       update: {},
       where: {
-        provider_providerAccountId: {
-          provider: AccountProvider.Email,
-          providerAccountId: email,
+        providerId_accountId: {
+          accountId: email,
+          providerId: AccountProvider.Email,
         },
       },
     })

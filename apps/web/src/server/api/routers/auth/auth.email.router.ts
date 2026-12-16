@@ -37,10 +37,7 @@ export const emailAuthRouter = createTRPCRouter({
     .mutation(async ({ input: { email, token, codeVerifier }, ctx }) => {
       await emailVerifyOtp({ codeVerifier, email, logger: ctx.logger, token })
       const user = await loginUserByEmail(email, ctx.logger)
-      const sessionId = crypto.randomUUID()
-      ctx.session.userId = user.id
-      ctx.session.sessionId = sessionId
-      await ctx.session.save()
+      const sessionId = await ctx.session.create(user.id)
 
       // userId is payload-borne on these events, so ctx.logger (already carrying
       // client_ip / user_agent from headers) is sufficient; no rebuild needed.

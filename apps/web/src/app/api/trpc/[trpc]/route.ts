@@ -39,11 +39,7 @@ const handler = async (req: NextRequest) => {
         resHeaders,
       }),
     endpoint: '/api/trpc',
-    onError({ error, path, ctx }) {
-      if (error.code === 'UNAUTHORIZED') {
-        ctx?.session.destroy()
-      }
-
+    onError({ error, path }) {
       // A ZodError lists every issue, so its size follows the request's.
       console.error(
         `>>> tRPC Error on '${path}'`,
