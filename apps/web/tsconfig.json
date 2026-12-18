@@ -1,6 +1,9 @@
 {
   "extends": "@acme/tsconfig/base.json",
   "compilerOptions": {
+    // next.config.ts imports ./src/env.ts with its extension, as Node's native
+    // TypeScript loader requires. Safe: this project never emits with tsc.
+    "allowImportingTsExtensions": true,
     "types": ["vitest/globals"],
     "lib": ["ES2023", "dom", "dom.iterable"],
     "jsx": "preserve",

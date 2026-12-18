@@ -1,13 +1,10 @@
-import { createJiti } from 'jiti'
+import type { NextConfig } from 'next'
 
-const jiti = createJiti(import.meta.url)
+// Import env to validate it at build time. Node loads this .ts file natively
+// (type stripping, on by default since Node 22.18), so the extension is required.
+import { env } from './src/env.ts'
 
-// Import env files to validate at build time. Use jiti so we can load .ts files in here.
-/** @type {typeof import('./src/env')} */
-const { env } = await jiti.import('./src/env')
-
-/** @type {import("next").NextConfig} */
-const config = {
+const config: NextConfig = {
   experimental: {
     // Limits body size in our endpoints.
     // Only affects route matches in proxy.ts, so you must be careful to not remove matches in that file

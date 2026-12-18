@@ -4,3 +4,15 @@
 @source '../../../../node_modules/@opengovsg/oui-theme';
 
 @import '@acme/tailwind-config/theme';
+
+/* Top bar shown while a client navigation is pending (see app/provider.tsx). */
+@theme {
+  --animate-nav-progress: nav-progress 8s cubic-bezier(0.1, 0.7, 0.3, 1)
+    forwards;
+
+  @keyframes nav-progress {
+    to {
+      width: 90%;
+    }
+  }
+}

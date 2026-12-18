@@ -5,7 +5,6 @@ import { cn } from '@opengovsg/oui-theme'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 
 import '~/app/globals.css'
-import NextTopLoader from 'nextjs-toploader'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
 
 import { ClientProviders } from './provider'
@@ -33,7 +32,6 @@ const RootLayout = (props: { children: React.ReactNode }) => (
         ibmPlexMono.variable
       )}
     >
-      <NextTopLoader color="var(--color-interaction-main-default)" />
       <ClientProviders>
         <NuqsAdapter>{props.children}</NuqsAdapter>
         <ReactQueryDevtools initialIsOpen={false} />

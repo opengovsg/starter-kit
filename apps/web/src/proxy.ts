@@ -135,7 +135,7 @@ export const proxy = (request: NextRequest) => {
   return response
 }
 
-// This config plus `proxyClientMaxBodySize` in `next.config.js` will ensure that spammy large requests are blocked.
+// This config plus `proxyClientMaxBodySize` in `next.config.ts` will ensure that spammy large requests are blocked.
 // If you require a larger body size, increase `proxyClientMaxBodySize` accordingly.
 export const config = {
   matcher: [
