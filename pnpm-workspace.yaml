@@ -61,8 +61,8 @@ catalogs:
     storybook: ^11.0.2
     storybook-addon-vite-mock: ^1.1.6
   t3-env:
-    '@t3-oss/env-core': ^0.13.8
-    '@t3-oss/env-nextjs': ^0.13.8
+    '@t3-oss/env-core': ^0.13.10
+    '@t3-oss/env-nextjs': ^0.13.10
   tailwindcss4:
     '@tailwindcss/postcss': ^4.3.4
     '@tailwindcss/vite': ^4.3.4
