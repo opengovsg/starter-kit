@@ -26,7 +26,7 @@
   },
   "dependencies": {
     "@t3-oss/env-core": "catalog:t3-env",
-    "ioredis": "^5.8.2",
+    "ioredis": "^6.2.0",
     "zod": "catalog:"
   },
   "devDependencies": {
