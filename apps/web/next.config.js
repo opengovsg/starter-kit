@@ -1,10 +1,4 @@
-import { createJiti } from 'jiti'
-
-const jiti = createJiti(import.meta.url)
-
-// Import env files to validate at build time. Use jiti so we can load .ts files in here.
-/** @type {typeof import('./src/env')} */
-const { env } = await jiti.import('./src/env')
+const { env } = await import('./src/env.ts')
 
 /** @type {import("next").NextConfig} */
 const config = {
