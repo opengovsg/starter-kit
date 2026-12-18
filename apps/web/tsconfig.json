@@ -4,6 +4,7 @@
     "types": ["vitest/globals"],
     "lib": ["ES2023", "dom", "dom.iterable"],
     "jsx": "preserve",
+    "allowImportingTsExtensions": true,
     "paths": {
       "~/*": ["./src/*"],
       "~storybook/*": ["./.storybook/*"],
