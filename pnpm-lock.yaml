@@ -254,7 +254,10 @@ catalogs:
       version: 1.1.6
   t3-env:
     '@t3-oss/env-core':
-      specifier: ^0.13.8
+      specifier: ^0.13.10
+      version: 0.13.10
+    '@t3-oss/env-nextjs':
+      specifier: ^0.13.10
       version: 0.13.10
   tailwindcss4:
     '@tailwindcss/postcss':
@@ -369,7 +372,7 @@ importers:
         specifier: 'catalog:'
         version: 1.4.1(zod@4.6.7)
       '@t3-oss/env-nextjs':
-        specifier: ^0.13.10
+        specifier: catalog:t3-env
         version: 0.13.10(typescript@7.0.2)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
       '@tanstack/react-query':
         specifier: catalog:react-query5

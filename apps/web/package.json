@@ -35,7 +35,7 @@
     "@opengovsg/oui": "catalog:oui",
     "@opengovsg/oui-theme": "catalog:oui",
     "@opengovsg/validators": "catalog:",
-    "@t3-oss/env-nextjs": "^0.13.10",
+    "@t3-oss/env-nextjs": "catalog:t3-env",
     "@tanstack/react-query": "catalog:react-query5",
     "@trpc/client": "catalog:trpc",
     "@trpc/server": "catalog:trpc",
