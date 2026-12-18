@@ -8,7 +8,7 @@ export default defineConfig({
     url: process.env.DATABASE_URL,
   },
   migrations: {
-    seed: 'pnpm dlx tsx prisma/seed.ts',
+    seed: 'tsx prisma/seed.ts',
   },
   schema: 'prisma/schema.prisma',
 })

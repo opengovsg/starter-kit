@@ -65,6 +65,7 @@
     "oxlint-tsgolint": "catalog:",
     "prisma": "catalog:prisma",
     "prisma-kysely": "catalog:",
+    "tsx": "^4.23.16",
     "typescript": "catalog:"
   }
 }
