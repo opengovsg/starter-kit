@@ -41,7 +41,7 @@
     "@types/node": "catalog:",
     "eslint-plugin-playwright": "catalog:",
     "eslint-plugin-regexp": "catalog:",
-    "eslint-plugin-storybook": "catalog:storybook10",
+    "eslint-plugin-storybook": "catalog:storybook",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "oxlint-plugin-react-doctor": "catalog:",
