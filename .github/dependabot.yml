@@ -70,7 +70,6 @@ updates:
         patterns:
           - 'oxlint'
           - '@oxlint/plugins'
-          - 'tsrs'
       vitest:
         applies-to: version-updates
         patterns:
