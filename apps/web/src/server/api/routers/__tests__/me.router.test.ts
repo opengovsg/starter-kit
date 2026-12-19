@@ -27,6 +27,7 @@ describe('meRouter', () => {
           email: 'test@example.com',
           name: 'Test User',
         },
+        select: { id: true },
       })
 
       const ctx = createTestContext({ session: { userId: testUser.id } })
@@ -41,15 +42,17 @@ describe('meRouter', () => {
       })
     })
 
-    it('should return null when authenticated user does not exist in database', async () => {
+    it('should throw UNAUTHORIZED error when authenticated user does not exist in database', async () => {
       const ctx = createTestContext({
         session: { userId: 'non-existent-user-id' },
       })
 
       const caller = createTestCaller(ctx)
-      const result = await caller.me.get()
 
-      expect(result).toBeNull()
+      await expect(caller.me.get()).rejects.toMatchObject({
+        code: 'UNAUTHORIZED',
+        name: 'TRPCError',
+      })
     })
 
     it('should return correct user when multiple users exist', async () => {
@@ -59,6 +62,7 @@ describe('meRouter', () => {
           email: 'user1@example.com',
           name: 'User One',
         },
+        select: { id: true },
       })
 
       const user2 = await db.user.create({
@@ -66,6 +70,7 @@ describe('meRouter', () => {
           email: 'user2@example.com',
           name: 'User Two',
         },
+        select: { id: true },
       })
 
       // Authenticate as user2
@@ -79,7 +84,7 @@ describe('meRouter', () => {
         image: null,
         name: 'User Two',
       })
-      expect(result?.id).not.toBe(user1.id)
+      expect(result.id).not.toBe(user1.id)
     })
   })
 })

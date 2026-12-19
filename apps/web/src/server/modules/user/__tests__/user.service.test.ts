@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { mockDeep } from 'vitest-mock-extended'
 import { resetTables } from '~tests/db/utils'
 
 import type { Logger } from '@acme/logging'
@@ -11,12 +12,9 @@ import { getUserById, loginUserByEmail } from '../user.service'
 // Minimal Logger stub capturing the self-signup audit call.
 const makeAuditLoggerStub = () => {
   const accountCreated = vi.fn<(input: { targetUserId: string }) => void>()
-
-  const logger = {
-    withBindings: () => ({
-      audit: { userManagement: { accountCreated } },
-    }),
-  } as unknown as Logger
+  const logger = mockDeep<Logger>()
+  logger.withBindings.mockReturnThis()
+  logger.audit.userManagement.accountCreated.mockImplementation(accountCreated)
 
   return { accountCreated, logger }
 }
@@ -39,6 +37,7 @@ describe('user.service', () => {
 
       // Verify user was created in database
       const dbUser = await db.user.findUnique({
+        select: { email: true },
         where: { email },
       })
 
@@ -98,6 +97,7 @@ describe('user.service', () => {
 
       // Should only have one user in database
       const users = await db.user.findMany({
+        select: { id: true },
         where: { email },
       })
 
@@ -122,6 +122,17 @@ describe('user.service', () => {
       })
 
       expect(accounts).toHaveLength(1)
+    })
+
+    it('should normalize whitespace and case so they map to one user', async () => {
+      const user1 = await loginUserByEmail('  Mixed.Case@Example.com ')
+      const user2 = await loginUserByEmail('mixed.case@example.com')
+
+      expect(user1.id).toBe(user2.id)
+      expect(user1.email).toBe('mixed.case@example.com')
+      await expect(
+        db.account.count({ where: { userId: user1.id } })
+      ).resolves.toBe(1)
     })
 
     it('should throw error for invalid email address', async () => {
@@ -174,6 +185,7 @@ describe('user.service', () => {
 
       // Both user and account should exist
       const dbUser = await db.user.findUnique({
+        select: { id: true },
         where: { email },
       })
 
@@ -205,24 +217,21 @@ describe('user.service', () => {
       const uniqueIds = new Set(userIds)
       expect(uniqueIds.size).toBe(emails.length)
 
-      // All users should have correct emails
-      for (const [index, user] of users.entries()) {
-        expect(user.email).toBe(emails[index])
-      }
+      expect(users.map((user) => user.email)).toStrictEqual(emails)
 
-      await Promise.all(
-        users.map(async (user) => {
-          // Each user should have one account
-          const accounts = await db.account.findMany({
-            where: {
-              provider: AccountProvider.Email,
-              userId: user.id,
-            },
-          })
-
-          expect(accounts).toHaveLength(1)
-        })
+      const accountCounts = await Promise.all(
+        users.map(
+          async (user) =>
+            await db.account.count({
+              where: {
+                provider: AccountProvider.Email,
+                userId: user.id,
+              },
+            })
+        )
       )
+
+      expect(accountCounts).toStrictEqual(emails.map(() => 1))
     })
 
     it('should preserve user data on subsequent upserts', async () => {
@@ -234,6 +243,7 @@ describe('user.service', () => {
       // Manually update user data
       await db.user.update({
         data: { image: 'https://example.com/avatar.jpg' },
+        select: { id: true },
         where: { id: user1.id },
       })
 
@@ -267,6 +277,7 @@ describe('user.service', () => {
 
       const createdUser = await db.user.create({
         data: { email, name: 'Test user' },
+        select: { id: true },
       })
 
       const user = await getUserById(createdUser.id)

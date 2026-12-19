@@ -8,6 +8,7 @@ node_modules
 # testing
 coverage
 **/test-results
+.vitest/
 
 # next.js
 .next/
@@ -48,3 +49,4 @@ packages/db/src/generated
 
 *storybook.log
 storybook-static
+apps/web/tests/e2e/.auth

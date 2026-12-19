@@ -35,7 +35,6 @@
     "@types/react": "catalog:react",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
-    "oxlint-plugin-react-doctor": "catalog:",
     "react": "catalog:react",
     "tsrs": "catalog:",
     "typescript": "catalog:",

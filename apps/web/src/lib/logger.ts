@@ -2,6 +2,7 @@ import { createBaseLogger } from '@acme/logging'
 
 import { APP_VERSION_HEADER_KEY } from '~/constants'
 import { env } from '~/env'
+import { extractIpAddress } from '~/server/utils/request'
 
 export const createLogger = ({
   path,
@@ -15,7 +16,7 @@ export const createLogger = ({
   sessionId?: string
 }) =>
   createBaseLogger({
-    clientIp: headers.get('cf-connecting-ip'),
+    clientIp: extractIpAddress(headers),
     clientVersion: headers.get(APP_VERSION_HEADER_KEY) ?? undefined,
     // Iron-session id, bound as correlation_id so every line of a session's
     // activity can be grouped back to the session that produced it.

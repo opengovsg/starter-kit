@@ -4,11 +4,18 @@ packages:
   - tooling/*
 
 catalog:
+  '@axe-core/playwright': ^4.14.0
   '@hookform/resolvers': ^5.2.2
   '@opengovsg/logging': ^0.5.1
-  '@types/node': ^24.10.4
-  'oxlint': ^1.94.0
-  'oxlint-plugin-react-doctor': ^0.9.18
+  '@opengovsg/validators': ^1.4.1
+  '@types/node': ^26.0.0
+  'oxlint': ^1.98.0
+  '@oxlint/plugins': ^1.98.0
+  'oxlint-tailwindcss': ^1.17.1
+  'oxlint-plugin-react-doctor': ^0.9.23
+  '@e18e/eslint-plugin': ^0.8.1
+  'eslint-plugin-playwright': ^2.12.2
+  'eslint-plugin-regexp': ^3.3.3
   dd-trace: ^6.21.0
   dotenv-cli: ^11.0.0
   oxfmt: ^0.75.0
@@ -17,57 +24,58 @@ catalog:
   react-aria-components: 1.16.0
   react-hook-form: ^7.69.0
   sherif: ^1.13.0
-  tsrs: 7.1.0-beta.tsrs2
-  typescript: ^7.0.2
-  ultracite: ^8.1.0
+  tsrs: 7.1.0
+  typescript: ^7.1.2
+  ultracite: ^8.3.1
   zod: ^4.6.7
 
 catalogs:
   next:
-    '@next/env': 16.4.3
-    next: 16.4.3
+    '@next/env': 16.5.1
+    next: 16.5.1
   oui:
     '@opengovsg/oui': 0.0.52
     '@opengovsg/oui-theme': 0.0.52
   playwright:
-    '@playwright/test': 1.57.0
-    playwright: 1.57.0
+    '@playwright/test': 1.65.1
+    playwright: 1.65.1
   prisma:
     '@prisma/adapter-pg': 7.10.1
     '@prisma/client': 7.10.1
     prisma: 7.9.1
   react:
-    '@types/react': ^19.3.0
+    '@types/react': ^19.3.3
     '@types/react-dom': ^19.3.0
     react: ^19.3.1
     react-dom: ^19.3.1
   react-query5:
-    '@tanstack/react-query': ^5.104.2
-    '@tanstack/react-query-devtools': ^5.104.2
-  storybook10:
-    '@storybook/addon-a11y': ^10.6.3
-    '@storybook/addon-docs': ^10.6.3
-    '@storybook/addon-mcp': ^10.6.3
-    '@storybook/addon-vitest': ^10.6.3
-    '@storybook/nextjs-vite': ^10.6.3
-    storybook: ^10.6.3
-    storybook-addon-vite-mock: ^1.1.1
+    '@tanstack/react-query': ^5.108.7
+    '@tanstack/react-query-devtools': ^5.107.1
+  storybook:
+    '@storybook/addon-a11y': ^11.0.2
+    '@storybook/addon-docs': ^11.0.2
+    '@storybook/addon-mcp': ^11.0.2
+    '@storybook/addon-vitest': ^11.0.2
+    '@storybook/nextjs-vite': ^11.0.2
+    eslint-plugin-storybook: ^11.0.2
+    storybook: ^11.0.2
+    storybook-addon-vite-mock: ^1.1.6
   t3-env:
-    '@t3-oss/env-core': ^0.13.8
-    '@t3-oss/env-nextjs': ^0.13.8
+    '@t3-oss/env-core': ^0.13.10
+    '@t3-oss/env-nextjs': ^0.13.10
   tailwindcss4:
-    '@tailwindcss/postcss': ^4.3.3
-    '@tailwindcss/vite': ^4.3.3
+    '@tailwindcss/postcss': ^4.3.4
+    '@tailwindcss/vite': ^4.3.4
     tailwindcss: ^4.3.3
   trpc:
-    '@trpc/client': ^11.18.0
-    '@trpc/server': ^11.18.0
-    '@trpc/tanstack-react-query': ^11.18.0
+    '@trpc/client': ^11.28.2
+    '@trpc/server': ^11.28.2
+    '@trpc/tanstack-react-query': ^11.28.2
   vitest:
-    '@vitest/browser': ^5.0.3
-    '@vitest/browser-playwright': ^5.0.3
-    '@vitest/coverage-v8': ^5.0.3
-    vitest: ^5.0.3
+    '@vitest/browser': ^5.1.1
+    '@vitest/browser-playwright': ^5.1.1
+    '@vitest/coverage-v8': ^5.1.1
+    vitest: ^5.1.1
 
 linkWorkspacePackages: true
 
@@ -102,6 +110,17 @@ minimumReleaseAgeExclude:
   # Leave empty otherwise. Only add a pinned entry when the security fix is
   # newer than `minimumReleaseAge`. If the patched version is already >24h
   # old, the cooldown lets it through on its own.
+  #
+  # tsrs 7.1.0 shipped 2026-12-18; drop this pin once it is older than 24h.
+  - 'tsrs@7.1.0'
+  - '@tsrs/darwin-arm64@7.1.0'
+  - '@tsrs/darwin-x64@7.1.0'
+  - '@tsrs/linux-arm64-gnu@7.1.0'
+  - '@tsrs/linux-arm64-musl@7.1.0'
+  - '@tsrs/linux-x64-gnu@7.1.0'
+  - '@tsrs/linux-x64-musl@7.1.0'
+  - '@tsrs/win32-arm64@7.1.0'
+  - '@tsrs/win32-x64@7.1.0'
 
   # Under pnpm v12, every package with a build script must be listed here as
   # true (run the script) or false (skip it). Leaving one unlisted throws
@@ -160,12 +179,6 @@ trustPolicy: no-downgrade
 # Skip trust checks for releases older than this. 525600 minutes = 1 year,
 # roughly when provenance became common.
 trustPolicyIgnoreAfter: 525600
-
-trustPolicyExclude:
-  # The npm name moved from its 2024 owner to oxc-project in Oct 2026, which
-  # pnpm reads as a takeover. Verified this version and every @tsrs/* binary
-  # are trusted-published from oxc-project/tsrs CI with SLSA provenance.
-  - 'tsrs@7.1.0-beta.tsrs2'
 
 # Pin the registry so a global config or `pnpm_config_*` env var cannot
 # redirect resolution somewhere else.

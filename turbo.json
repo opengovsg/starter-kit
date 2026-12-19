@@ -61,8 +61,8 @@
     },
     "test:ci": {
       "dependsOn": ["@acme/db#generate"],
-      // Datadog Test Visibility: the GH action configures dd-trace via DD_*
-      // env vars and NODE_OPTIONS preloads. Strict env mode strips them from
+      // Datadog Test Optimization: the CI test step configures dd-trace via
+      // DD_* env vars and NODE_OPTIONS preloads. Strict env mode strips them from
       // the task, leaving dd-trace half-initialized inside Vitest, which then
       // silently collects zero test files. Pass them through explicitly.
       "passThroughEnv": ["DD_*", "NODE_OPTIONS"],
@@ -86,6 +86,7 @@
     "VERCEL",
     "VERCEL_ENV",
     "VERCEL_URL",
+    "TSRS_FAST",
     "npm_lifecycle_event"
   ]
 }

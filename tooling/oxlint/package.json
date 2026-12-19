@@ -6,17 +6,48 @@
   "type": "module",
   "exports": {
     ".": "./package.ts",
+    "./plugin-rules.ts": "./plugin-rules.ts",
+    "./define.ts": "./define.ts",
     "./shared.ts": "./shared.ts",
-    "./presets.ts": "./presets.ts",
-    "./react-doctor.ts": "./react-doctor.ts",
-    "./next-react-doctor.ts": "./next-react-doctor.ts",
-    "./react-query.ts": "./react-query.ts"
+    "./react.ts": "./react.ts",
+    "./vitest.ts": "./vitest.ts",
+    "./next.ts": "./next.ts",
+    "./react-query.ts": "./react-query.ts",
+    "./e18e.ts": "./e18e.ts",
+    "./playwright.ts": "./playwright.ts",
+    "./landmines.ts": "./landmines.ts",
+    "./regexp.ts": "./regexp.ts",
+    "./storybook.ts": "./storybook.ts",
+    "./tailwindcss.ts": "./tailwindcss.ts",
+    "./acme.ts": "./acme.ts",
+    "./plugin": "./plugin/index.ts"
+  },
+  "scripts": {
+    "clean": "git clean -xdf .cache .turbo node_modules",
+    "format": "oxfmt --ignore-path ../../.gitignore .",
+    "lint": "oxlint .",
+    "test": "vitest",
+    "test:ci": "vitest run",
+    "typecheck": "tsrs --noEmit --fast"
   },
   "dependencies": {
+    "@oxlint/plugins": "catalog:",
     "ultracite": "catalog:"
   },
   "devDependencies": {
+    "@acme/tsconfig": "workspace:*",
+    "@e18e/eslint-plugin": "catalog:",
+    "@interfere/landmines": "^0.1.1",
+    "@types/node": "catalog:",
+    "eslint-plugin-playwright": "catalog:",
+    "eslint-plugin-regexp": "catalog:",
+    "eslint-plugin-storybook": "catalog:storybook",
+    "oxfmt": "catalog:",
     "oxlint": "catalog:",
-    "oxlint-plugin-react-doctor": "catalog:"
+    "oxlint-plugin-react-doctor": "catalog:",
+    "oxlint-tailwindcss": "catalog:",
+    "tsrs": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:vitest"
   }
 }

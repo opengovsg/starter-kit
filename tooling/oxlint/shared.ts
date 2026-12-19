@@ -2,42 +2,50 @@ import { defineConfig } from 'oxlint'
 import antiSlop from 'ultracite/oxlint/anti-slop'
 import core from 'ultracite/oxlint/core'
 
+import { acmeJsPlugins } from '@acme/oxlint-config/acme.ts'
+import { e18e } from '@acme/oxlint-config/e18e.ts'
+import landmines from '@acme/oxlint-config/landmines.ts'
+import { regexp } from '@acme/oxlint-config/regexp.ts'
+
 export default defineConfig({
-  extends: [core, antiSlop],
-  settings: {
-    next: {
-      rootDir: 'apps/web',
-    },
+  extends: [core, antiSlop, e18e, regexp, landmines],
+  options: {
+    typeAware: true,
+    reportUnusedDisableDirectives: 'error',
   },
   ignorePatterns: [
-    ...(core.ignorePatterns ?? []),
-    '**/*.config.*',
+    ...core.ignorePatterns,
     'dist/**',
     'src/generated/**',
     '.next/**',
-    'apps/web/public/mockServiceWorker.js',
+    'public/mockServiceWorker.js',
+  ],
+  overrides: [
+    {
+      files: ['**/oxlint.config.*'],
+      jsPlugins: acmeJsPlugins,
+      rules: { 'acme/require-define-acme-config': 'error' },
+    },
   ],
   rules: {
-    'typescript/no-unused-vars': [
-      'error',
-      { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
-    ],
+    'max-depth': ['error', { max: 4 }],
+    'no-implicit-coercion': 'error',
     'typescript/consistent-type-imports': [
-      'warn',
-      { prefer: 'type-imports', fixStyle: 'separate-type-imports' },
+      'error',
+      { fixStyle: 'separate-type-imports', prefer: 'type-imports' },
     ],
     'typescript/no-misused-promises': [
-      'warn',
-      { checksVoidReturn: { attributes: false } },
+      'error',
+      { checksVoidReturn: { attributes: true } },
     ],
+    'typescript/prefer-optional-chain': 'error',
     'typescript/no-unnecessary-condition': [
       'error',
       { allowConstantLoopConditions: true },
     ],
-    'typescript/no-non-null-assertion': 'error',
-    'typescript/no-unsafe-assignment': 'error',
-    'import/consistent-type-specifier-style': ['error', 'prefer-top-level'],
-    'vitest/no-conditional-expect': 'off',
-    'vitest/require-to-throw-message': 'off',
+    'typescript/no-unused-vars': [
+      'error',
+      { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+    ],
   },
 })

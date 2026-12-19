@@ -14,6 +14,7 @@ concurrency:
 
 env:
   FORCE_COLOR: 3
+  TSRS_FAST: 1
 
 permissions:
   contents: read
@@ -69,6 +70,25 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+  # Lint workflows with arbitre (https://github.com/jdx/arbitre)
+  # and audit them for security issues with zizmor (https://docs.zizmor.sh)
+  workflow-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Run both even if one fails; the group's implicit wait fails the job afterwards
+      - parallel:
+          - uses: jdx/arbitre@89e2bcc95c89e7d4509061a19636c436f808a726 # v3.0.0
+          - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+            with:
+              # Report as PR annotations instead of SARIF upload, so the job needs no security-events: write
+              advanced-security: false
+              annotations: true
+
   supply-chain:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -98,9 +118,6 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions:
-      contents: read
-      checks: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -109,26 +126,19 @@ jobs:
       - name: Setup
         uses: ./tooling/github/setup
 
-      - name: Configure Datadog Test Visibility
-        env:
-          DD_SERVICE_NAME: ${{ secrets.DD_SERVICE_NAME }}
-          DD_API_KEY: ${{ secrets.DD_API_KEY }}
-        if: env.DD_SERVICE_NAME != '' && env.DD_API_KEY != ''
-        uses: datadog/test-visibility-github-action@d7e3562370d3742851764531da3cb54a743ebd63
-        with:
-          languages: js
-          service: ${{ secrets.DD_SERVICE_NAME }}
-          api_key: ${{ secrets.DD_API_KEY }}
-          # Keep in sync with the dd-trace version in pnpm-workspace.yaml catalog
-          js-tracer-version: 6.1.0
       - name: Run tests
         run: pnpm test:ci
         env:
-          # Required to allow Datadog to trace Vitest tests
-          NODE_OPTIONS: ${{ secrets.DD_API_KEY && secrets.DD_SERVICE_NAME && format('-r {0} --import {1}', env.DD_TRACE_PACKAGE, env.DD_TRACE_ESM_IMPORT) || '' }}
-          # Tag test runs so they group with the rest of our Datadog data
-          # (DD_SERVICE is exported by the Configure step's `service` input).
+          # Datadog Test Optimization, agentless. Preload the dd-trace that the
+          # lockfile installed for @acme/web, by absolute path so every Node
+          # process under turbo resolves the same copy. Vitest is ESM-first,
+          # so it needs the --import hook as well as ci/init. Skipped when
+          # the secrets are missing (e.g. fork PRs).
+          NODE_OPTIONS: ${{ secrets.DD_API_KEY && secrets.DD_SERVICE_NAME && format('-r {0}/apps/web/node_modules/dd-trace/ci/init.js --import {0}/apps/web/node_modules/dd-trace/register.js', github.workspace) || '' }}
+          DD_API_KEY: ${{ secrets.DD_API_KEY }}
+          DD_SERVICE: ${{ secrets.DD_SERVICE_NAME }}
           DD_ENV: ci
+          DD_CIVISIBILITY_AGENTLESS_ENABLED: 'true'
 
       - name: Upload coverage to Datadog
         env:
@@ -139,3 +149,44 @@ jobs:
         with:
           api_key: ${{ secrets.DD_API_KEY }}
           files: apps/web/coverage packages/logging/coverage
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup
+        uses: ./tooling/github/setup
+
+      - name: Next.js cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/web/.next/cache
+          key: ${{ runner.os }}-nextjs-e2e-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-e2e-
+
+      - name: Install Playwright (Chromium)
+        run: pnpm --filter @acme/web exec playwright install --with-deps chromium
+
+      - name: Generate Prisma client
+        run: pnpm --filter @acme/db exec prisma generate
+
+      - name: Build app
+        run: pnpm --filter @acme/web build-e2e
+
+      - name: Run Playwright tests
+        run: pnpm exec turbo run e2e --filter=@acme/web --env-mode=loose --log-order=stream
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          # Unique per run attempt so re-runs don't collide.
+          name: e2e-test-results-${{ github.run_id }}-${{ github.run_attempt }}
+          path: apps/web/tests/e2e/test-results
+          retention-days: 7
+          if-no-files-found: ignore

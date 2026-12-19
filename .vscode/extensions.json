@@ -1,8 +1,10 @@
 {
   "recommendations": [
     "oxc.oxc-vscode",
+    "TypeScriptTeam.native-preview",
     "prisma.prisma",
     "yoavbls.pretty-ts-errors",
-    "bradlc.vscode-tailwindcss"
+    "bradlc.vscode-tailwindcss",
+    "ms-playwright.playwright"
   ]
 }

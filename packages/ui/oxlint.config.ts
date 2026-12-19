@@ -1,18 +1,12 @@
-import { defineConfig } from 'oxlint'
-
-import { react } from '@acme/oxlint-config/presets.ts'
-import {
-  reactDoctor,
-  reactDoctorSettings,
-} from '@acme/oxlint-config/react-doctor.ts'
+import { defineAcmeConfig } from '@acme/oxlint-config/define.ts'
+import { react } from '@acme/oxlint-config/react.ts'
 import sharedConfig from '@acme/oxlint-config/shared.ts'
+import { tailwindcssOxlint } from '@acme/oxlint-config/tailwindcss.ts'
 
-export default defineConfig({
-  extends: [sharedConfig, react, reactDoctor],
-  jsPlugins: reactDoctor.jsPlugins,
-  options: {
-    reportUnusedDisableDirectives: 'off',
-    typeAware: true,
-  },
-  settings: reactDoctorSettings,
+export default defineAcmeConfig({
+  extends: [
+    sharedConfig,
+    react,
+    tailwindcssOxlint('../../apps/web/src/app/globals.css'),
+  ],
 })

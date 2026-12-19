@@ -4,7 +4,7 @@ import { z } from 'zod'
 export const env = createEnv({
   client: {
     NEXT_PUBLIC_APP_ENV: z
-      .enum(['development', 'staging', 'production', 'test', 'vapt'])
+      .enum(['development', 'staging', 'production', 'uat', 'test', 'vapt'])
       .default('development'),
     NEXT_PUBLIC_APP_VERSION: z.string().default('0.0.0'),
   },
