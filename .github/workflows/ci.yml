@@ -14,7 +14,6 @@ concurrency:
 
 env:
   FORCE_COLOR: 3
-  TSRS_FAST: 1
 
 permissions:
   contents: read

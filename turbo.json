@@ -86,7 +86,6 @@
     "VERCEL",
     "VERCEL_ENV",
     "VERCEL_URL",
-    "TSRS_FAST",
     "npm_lifecycle_event"
   ]
 }
