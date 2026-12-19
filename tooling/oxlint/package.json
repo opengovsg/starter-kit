@@ -28,7 +28,7 @@
     "lint": "oxlint .",
     "test": "vitest",
     "test:ci": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsrs --noEmit --fast"
   },
   "dependencies": {
     "@oxlint/plugins": "catalog:",
@@ -46,7 +46,7 @@
     "oxlint": "catalog:",
     "oxlint-plugin-react-doctor": "catalog:",
     "oxlint-tailwindcss": "catalog:",
-    "oxlint-tsgolint": "catalog:",
+    "tsrs": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:vitest"
   }

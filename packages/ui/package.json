@@ -16,7 +16,7 @@
     "clean": "git clean -xdf .cache .turbo dist node_modules",
     "format": "oxfmt --ignore-path ../../.gitignore .",
     "lint": "oxlint .",
-    "typecheck": "tsc --noEmit --emitDeclarationOnly false"
+    "typecheck": "tsrs --noEmit --emitDeclarationOnly false --fast"
   },
   "dependencies": {
     "@hookform/resolvers": "catalog:",
@@ -35,8 +35,8 @@
     "@types/react": "catalog:react",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
-    "oxlint-tsgolint": "catalog:",
     "react": "catalog:react",
+    "tsrs": "catalog:",
     "typescript": "catalog:",
     "zod": "catalog:"
   },

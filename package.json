@@ -27,6 +27,7 @@
     "@vitest/coverage-v8": "catalog:vitest",
     "oxfmt": "catalog:",
     "sherif": "catalog:",
+    "tsrs": "catalog:",
     "turbo": "^2.11.11",
     "typescript": "catalog:",
     "ultracite": "catalog:",
