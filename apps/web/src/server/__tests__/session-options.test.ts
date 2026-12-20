@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { reloadVarlockEnv } from '~tests/varlock-setup'
 
 const loadSessionOptions = async (nodeEnv: string) => {
   vi.stubEnv('NODE_ENV', nodeEnv)
+  reloadVarlockEnv()
   vi.resetModules()
   const { sessionOptions } = await import('../session-options')
 
@@ -11,6 +13,7 @@ const loadSessionOptions = async (nodeEnv: string) => {
 describe('sessionOptions', () => {
   afterEach(() => {
     vi.unstubAllEnvs()
+    reloadVarlockEnv()
   })
 
   it('uses a __Host- cookie that browsers will accept in production', async () => {

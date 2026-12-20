@@ -169,6 +169,7 @@ const config = defineAcmeConfig({
         'src/instrumentation.ts',
         'playwright.config.ts',
         'vitest.config.ts',
+        'tests/varlock-setup.ts',
       ],
       rules: {
         'no-restricted-properties': 'off',

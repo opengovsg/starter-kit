@@ -51,6 +51,9 @@ jobs:
           fetch-depth: 0 # Required for v5
       - name: Setup
         uses: ./tooling/github/setup
+      - name: Prepare env
+        shell: bash
+        run: echo "SESSION_SECRET=$(openssl rand -hex 32)" > .env
       # Build here rather than inside the Chromatic action, so the PR's
       # Storybook build never runs with the project token in its env.
       # --stats-json writes preview-stats.json for TurboSnap (onlyChanged).

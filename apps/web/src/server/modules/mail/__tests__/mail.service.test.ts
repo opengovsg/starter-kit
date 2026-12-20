@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { reloadVarlockEnv } from '~tests/varlock-setup'
 
 const mail = { body: 'Your OTP is 123456', recipient: 'a@b.com', subject: 'Hi' }
 
@@ -12,6 +13,7 @@ const loadSendMail = async ({
   vi.stubEnv('NODE_ENV', nodeEnv)
   vi.stubEnv('NEXT_PUBLIC_APP_ENV', appEnv)
   vi.stubEnv('POSTMAN_API_KEY', '')
+  reloadVarlockEnv()
   vi.resetModules()
   const { sendMail } = await import('../mail.service')
 
@@ -25,6 +27,7 @@ describe('sendMail without POSTMAN_API_KEY', () => {
 
   afterEach(() => {
     vi.unstubAllEnvs()
+    reloadVarlockEnv()
     vi.restoreAllMocks()
   })
 

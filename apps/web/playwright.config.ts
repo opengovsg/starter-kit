@@ -10,8 +10,6 @@ process.env.E2E_ENV = '1'
 
 process.loadEnvFile(path.resolve(import.meta.dirname, '.env.e2e'))
 
-createRequire(import.meta.url)('varlock/auto-load')
-
 const isCI = Boolean(process.env.CI)
 
 // The session cookie's name and Secure flag follow NODE_ENV (see
@@ -19,10 +17,14 @@ const isCI = Boolean(process.env.CI)
 // cookie in this process. Match the server started below: `next start`
 // runs as production and `next dev` as development. Set NODE_ENV=production
 // yourself to test a reused `pnpm start-e2e` server or a deployed preview.
+// This has to happen before Varlock loads: the schema defaults NODE_ENV to
+// development, and `varlock run` injects that default when NODE_ENV is unset.
 // Next types NODE_ENV as read-only, hence Object.assign.
 if (!Object.hasOwn(process.env, 'NODE_ENV')) {
   Object.assign(process.env, { NODE_ENV: isCI ? 'production' : 'development' })
 }
+
+createRequire(import.meta.url)('varlock/auto-load')
 
 const authSetupFile = /auth\.setup\.ts$/u
 const baseUrl = process.env.PLAYWRIGHT_TEST_BASE_URL ?? 'http://localhost:3111'
