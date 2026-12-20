@@ -110,17 +110,6 @@ minimumReleaseAgeExclude:
   # Leave empty otherwise. Only add a pinned entry when the security fix is
   # newer than `minimumReleaseAge`. If the patched version is already >24h
   # old, the cooldown lets it through on its own.
-  #
-  # tsrs 7.1.0 shipped 2026-12-18; drop this pin once it is older than 24h.
-  - 'tsrs@7.1.0'
-  - '@tsrs/darwin-arm64@7.1.0'
-  - '@tsrs/darwin-x64@7.1.0'
-  - '@tsrs/linux-arm64-gnu@7.1.0'
-  - '@tsrs/linux-arm64-musl@7.1.0'
-  - '@tsrs/linux-x64-gnu@7.1.0'
-  - '@tsrs/linux-x64-musl@7.1.0'
-  - '@tsrs/win32-arm64@7.1.0'
-  - '@tsrs/win32-x64@7.1.0'
 
   # Under pnpm v12, every package with a build script must be listed here as
   # true (run the script) or false (skip it). Leaving one unlisted throws
