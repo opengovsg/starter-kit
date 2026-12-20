@@ -10,7 +10,7 @@ services:
     volumes:
       - postgres-volume:/var/lib/postgresql
   cache:
-    image: redis:8.2-alpine@sha256:949b65ae063b8ba9d0c869e732a3722a474dcda11718d4affaeb7a325b83a3d7
+    image: redis:8.12-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     ports:
       - '63791:6379'
     environment:
