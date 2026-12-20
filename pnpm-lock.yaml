@@ -131,9 +131,6 @@ catalogs:
     dd-trace:
       specifier: ^6.21.0
       version: 6.21.0
-    dotenv-cli:
-      specifier: ^11.0.0
-      version: 11.0.0
     eslint-plugin-playwright:
       specifier: ^2.12.2
       version: 2.12.2
@@ -176,6 +173,9 @@ catalogs:
     ultracite:
       specifier: ^8.3.1
       version: 8.3.1
+    varlock:
+      specifier: ^1.26.0
+      version: 1.26.0
     zod:
       specifier: ^4.6.7
       version: 4.6.7
@@ -252,13 +252,6 @@ catalogs:
     storybook-addon-vite-mock:
       specifier: ^2.2.0
       version: 2.2.0
-  t3-env:
-    '@t3-oss/env-core':
-      specifier: ^0.13.10
-      version: 0.13.10
-    '@t3-oss/env-nextjs':
-      specifier: ^0.13.10
-      version: 0.13.10
   tailwindcss4:
     '@tailwindcss/postcss':
       specifier: ^4.3.4
@@ -294,6 +287,7 @@ catalogs:
       version: 5.1.1
 
 overrides:
+  '@next/env': npm:@varlock/nextjs-integration@2.0.1
   valibot: ^1.5.0
   '@types/minimatch': 5.1.2
   '@img/sharp-libvips-darwin-arm64': '-'
@@ -338,6 +332,9 @@ importers:
       ultracite:
         specifier: 'catalog:'
         version: 8.3.1(eslint@10.14.0(jiti@2.7.0)(supports-color@7.2.0))(oxfmt@0.75.0)(oxlint@1.98.0)
+      varlock:
+        specifier: 'catalog:'
+        version: 1.26.0
       vitest:
         specifier: catalog:vitest
         version: 5.1.1(@opentelemetry/api@1.9.0)(@types/node@25.0.3)(@vitest/coverage-v8@5.1.1)(msw@2.12.7(@types/node@25.0.3)(typescript@7.1.2))(vite@8.4.2(@types/node@25.0.3)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0))
@@ -374,21 +371,21 @@ importers:
       '@opengovsg/validators':
         specifier: 'catalog:'
         version: 1.4.1(zod@4.6.7)
-      '@t3-oss/env-nextjs':
-        specifier: catalog:t3-env
-        version: 0.13.10(typescript@7.1.2)(valibot@1.5.0(typescript@7.1.2))(zod@4.6.7)
       '@tanstack/react-query':
         specifier: catalog:react-query5
         version: 5.108.7(@types/react@19.3.3)(react@19.3.1)
       '@trpc/client':
         specifier: catalog:trpc
-        version: 11.29.5(@trpc/server@11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.1.2))(typescript@7.1.2)
+        version: 11.29.5(@trpc/server@11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(typescript@7.1.2))(typescript@7.1.2)
       '@trpc/server':
         specifier: catalog:trpc
-        version: 11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.1.2)
+        version: 11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(typescript@7.1.2)
       '@trpc/tanstack-react-query':
         specifier: catalog:trpc
-        version: 11.29.5(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@trpc/client@11.29.5(@trpc/server@11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.1.2))(typescript@7.1.2))(@trpc/server@11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.1.2))(react@19.3.1)(typescript@7.1.2)
+        version: 11.29.5(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@trpc/client@11.29.5(@trpc/server@11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(typescript@7.1.2))(typescript@7.1.2))(@trpc/server@11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(typescript@7.1.2))(react@19.3.1)(typescript@7.1.2)
+      '@varlock/nextjs-integration':
+        specifier: ^2.0.1
+        version: 2.0.1(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(varlock@1.26.0)
       babel-plugin-react-compiler:
         specifier: ^1.0.0
         version: 1.0.0
@@ -406,13 +403,13 @@ importers:
         version: 5.1.16
       next:
         specifier: catalog:next
-        version: 16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0)
       nextjs-toploader:
         specifier: ^3.9.17
-        version: 3.9.17(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 3.9.17(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       nuqs:
         specifier: ^2.8.6
-        version: 2.8.6(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 2.8.6(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(react@19.3.1)
       rate-limiter-flexible:
         specifier: ^9.0.1
         version: 9.0.1
@@ -482,7 +479,7 @@ importers:
         version: 11.0.7(@vitest/browser-playwright@5.1.1)(@vitest/browser@5.1.1)(react@19.3.1)(storybook@11.0.7(@types/react@19.3.3)(react@19.3.1))(vitest@5.1.1)
       '@storybook/nextjs-vite':
         specifier: catalog:storybook
-        version: 11.0.7(@babel/core@7.29.7(supports-color@7.2.0))(@joshwooding/vite-plugin-react-docgen-typescript@0.7.0(typescript@7.1.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0)))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-docgen-typescript@2.4.0(typescript@7.1.2))(react-docgen@8.0.2(supports-color@7.2.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.7(@types/react@19.3.3)(react@19.3.1))(supports-color@7.2.0)(typescript@7.1.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0))
+        version: 11.0.7(@babel/core@7.29.7(supports-color@7.2.0))(@joshwooding/vite-plugin-react-docgen-typescript@0.7.0(typescript@7.1.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0)))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(react-docgen-typescript@2.4.0(typescript@7.1.2))(react-docgen@8.0.2(supports-color@7.2.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.7(@types/react@19.3.3)(react@19.3.1))(supports-color@7.2.0)(typescript@7.1.2)(varlock@1.26.0)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0))
       '@tailwindcss/vite':
         specifier: catalog:tailwindcss4
         version: 4.3.5(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0))
@@ -507,9 +504,6 @@ importers:
       '@vitest/coverage-v8':
         specifier: catalog:vitest
         version: 5.1.1(@vitest/browser@5.1.1)(vitest@5.1.1)
-      dotenv-cli:
-        specifier: 'catalog:'
-        version: 11.0.0
       msw:
         specifier: ^2.12.7
         version: 2.12.7(@types/node@26.6.12)(typescript@7.1.2)
@@ -518,7 +512,7 @@ importers:
         version: 2.0.6(msw@2.12.7(@types/node@26.6.12)(typescript@7.1.2))
       msw-trpc:
         specifier: ^2.0.1
-        version: 2.0.1(@trpc/server@11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.1.2))(msw@2.12.7(@types/node@26.6.12)(typescript@7.1.2))(typescript@7.1.2)
+        version: 2.0.1(@trpc/server@11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(typescript@7.1.2))(msw@2.12.7(@types/node@26.6.12)(typescript@7.1.2))(typescript@7.1.2)
       oxfmt:
         specifier: 'catalog:'
         version: 0.75.0
@@ -549,6 +543,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
+      varlock:
+        specifier: 'catalog:'
+        version: 1.26.0
       vite:
         specifier: ^8.4.1
         version: 8.4.2(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0)
@@ -595,9 +592,6 @@ importers:
       '@prisma/client':
         specifier: catalog:prisma
         version: 7.10.1(prisma@7.9.1(@types/node@26.6.12)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(typescript@7.1.2)
-      '@t3-oss/env-core':
-        specifier: catalog:t3-env
-        version: 0.13.10(typescript@7.1.2)(valibot@1.5.0(typescript@7.1.2))(zod@4.6.7)
       kysely:
         specifier: ^0.29.9
         version: 0.29.9
@@ -607,9 +601,9 @@ importers:
       prisma-extension-kysely:
         specifier: 'catalog:'
         version: 4.0.0(@prisma/client@7.10.1(prisma@7.9.1(@types/node@26.6.12)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(typescript@7.1.2))(kysely@0.29.9)
-      zod:
+      varlock:
         specifier: 'catalog:'
-        version: 4.6.7
+        version: 1.26.0
     devDependencies:
       '@acme/oxlint-config':
         specifier: workspace:*
@@ -620,9 +614,6 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
-      dotenv-cli:
-        specifier: 'catalog:'
-        version: 11.0.0
       oxfmt:
         specifier: 'catalog:'
         version: 0.75.0
@@ -650,15 +641,12 @@ importers:
       '@opengovsg/logging':
         specifier: 'catalog:'
         version: 0.5.1
-      '@t3-oss/env-core':
-        specifier: catalog:t3-env
-        version: 0.13.10(typescript@7.1.2)(valibot@1.5.0(typescript@7.1.2))(zod@4.6.7)
       dd-trace:
         specifier: 'catalog:'
         version: 6.21.0
-      zod:
+      varlock:
         specifier: 'catalog:'
-        version: 4.6.7
+        version: 1.26.0
     devDependencies:
       '@acme/oxlint-config':
         specifier: workspace:*
@@ -690,15 +678,12 @@ importers:
 
   packages/redis:
     dependencies:
-      '@t3-oss/env-core':
-        specifier: catalog:t3-env
-        version: 0.13.10(typescript@7.1.2)(valibot@1.5.0(typescript@7.1.2))(zod@4.6.7)
       ioredis:
         specifier: ^6.2.0
         version: 6.2.0(supports-color@7.2.0)
-      zod:
+      varlock:
         specifier: 'catalog:'
-        version: 4.6.7
+        version: 1.26.0
     devDependencies:
       '@acme/oxlint-config':
         specifier: workspace:*
@@ -1794,9 +1779,6 @@ packages:
     peerDependencies:
       '@emnapi/core': ^1.7.1
       '@emnapi/runtime': ^1.7.1
-
-  '@next/env@16.5.1':
-    resolution: {integrity: sha512-D1m3eyvnEKz7i2HtYrcghprEvR5WGLI1AfVaWRmJzdWy2glqibp9r03UGhdqyR5XVKmLVvn7eABIvDDe622CgA==}
 
   '@next/safe-image-optimization-darwin-arm64@0.0.5':
     resolution: {integrity: sha512-eLmNqQUXb15/Rxdax/VJAgumutFqlSs5pcWYFYv/34UXaI9uTaguhBcPCkSlJWzrpmtLhDWR/iF86efmmcglJA==}
@@ -4484,40 +4466,6 @@ packages:
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
 
-  '@t3-oss/env-core@0.13.10':
-    resolution: {integrity: sha512-NNFfdlJ+HmPHkLi2HKy7nwuat9SIYOxei9K10lO2YlcSObDILY7mHZNSHsieIM3A0/5OOzw/P/b+yLvPdaG52g==}
-    peerDependencies:
-      arktype: ^2.1.0
-      typescript: '>=5.0.0'
-      valibot: ^1.5.0
-      zod: ^3.24.0 || ^4.0.0
-    peerDependenciesMeta:
-      arktype:
-        optional: true
-      typescript:
-        optional: true
-      valibot:
-        optional: true
-      zod:
-        optional: true
-
-  '@t3-oss/env-nextjs@0.13.10':
-    resolution: {integrity: sha512-JfSA2WXOnvcc/uMdp31paMsfbYhhdvLLRxlwvrnlPE9bwM/n0Z+Qb9xRv48nPpvfMhOrkrTYw1I5Yc06WIKBJQ==}
-    peerDependencies:
-      arktype: ^2.1.0
-      typescript: '>=5.0.0'
-      valibot: ^1.5.0
-      zod: ^3.24.0 || ^4.0.0
-    peerDependenciesMeta:
-      arktype:
-        optional: true
-      typescript:
-        optional: true
-      valibot:
-        optional: true
-      zod:
-        optional: true
-
   '@tailwindcss/node@4.3.3':
     resolution: {integrity: sha512-/T8IKEsf9VTU6tLjgC7+sv2mOPtQxzE2jMw7u4Tt40Tx+QSZxpzh95/H6cMKoja9XuW7iMdLJYBB0o9G1CaAgg==}
 
@@ -5098,6 +5046,31 @@ packages:
     resolution: {integrity: sha512-a0M+uwCuQZEPAo65NYkFSJ14O5c213KoSZmPdoCfuFvUhfULi4T2Z6Tpjv6lTVMW9RoLm74RpRAjNEa43KcN+g==}
     peerDependencies:
       valibot: ^1.5.0
+
+  '@varlock/native-helper-darwin@1.24.1':
+    resolution: {integrity: sha512-0Xuil7/3Zbv8ZoC0QsUIbQY0oO5LqBggAqq+6ElC9rzQT0yevpTCxhoQYkCRiFlOvaWBegu99wBYTOc4kyDf+Q==}
+    os: [darwin]
+
+  '@varlock/native-helper-linux-arm64@1.24.0':
+    resolution: {integrity: sha512-o2cMTiRtFNMNijxQxb8I7L6aQnEOTxB4QKYIZKAqbjoUCAFhStCwl1n2hj1J/rvCegSSaJT040T7r4culNZEqg==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@varlock/native-helper-linux-x64@1.24.0':
+    resolution: {integrity: sha512-gToIgVYiYBf5rEdgM2nUV+r/5pPdQWZu6/GW4uZQqYQ0ApRL3ZTPXF2D9FWnDXDhI5CyXnckxokzP5azcSRDBA==}
+    cpu: [x64]
+    os: [linux]
+
+  '@varlock/native-helper-win32-x64@1.24.0':
+    resolution: {integrity: sha512-qudkH54KfX8dBmsQyAlC8BYlPwrxF0Drg6q4MHHVC7l7taTClYNqf6M6xRdIoNynyPDKTTPNjpOvoHwvRanEpg==}
+    os: [win32, linux]
+
+  '@varlock/nextjs-integration@2.0.1':
+    resolution: {integrity: sha512-ZDdloyx2YuR2GIXDeBviXfqXtkN/F0YLok6hlGZocaOLfRLSlrXIfS6haRVHI0kwEa0Omv2JGw33rWErgPw6uQ==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      next: '>=14'
+      varlock: ^1.25.0
 
   '@visx/curve@4.0.1-alpha.0':
     resolution: {integrity: sha512-jRu61Uz274pV1zyioXmboyrLutYbnKsgjj4njSGCnhdXj5GkZvZbg+ThDb6oOzoAnJOBRLz4rzPlWvNJOzuVMg==}
@@ -5686,14 +5659,6 @@ packages:
   doctrine@3.0.0:
     resolution: {integrity: sha512-yS+Q5i3hBf7GBkd4KG8a7eBNNWNGLTaEwwYWUijIYM7zrlYDM0BFXHjjPWlWZ1Rg7UaddZeIDmi9jF3HmqiQ2w==}
     engines: {node: '>=6.0.0'}
-
-  dotenv-cli@11.0.0:
-    resolution: {integrity: sha512-r5pA8idbk7GFWuHEU7trSTflWcdBpQEK+Aw17UrSHjS6CReuhrrPcyC3zcQBPQvhArRHnBo/h6eLH1fkCvNlww==}
-    hasBin: true
-
-  dotenv-expand@12.0.3:
-    resolution: {integrity: sha512-uc47g4b+4k/M/SeaW1y4OApx+mtLWl92l5LMPP0GNXctZqELk+YGgOPIIC5elYmUH4OuoK3JLhuRUYegeySiFA==}
-    engines: {node: '>=12'}
 
   dotenv@16.6.1:
     resolution: {integrity: sha512-uBq4egWHTcTt33a72vpSG0z3HnPuIl6NqYcTrKEg2azoEyl2hpW0zqlxysq2pK9HlDIHyHyakeYaYnSAwd8bow==}
@@ -6793,28 +6758,6 @@ packages:
           targets:
             - cpu: x64
               os: win32
-        - resolution:
-            archive: tarball
-            bin:
-              node: bin/node
-            integrity: sha256-J9QPfVuT7+3Xr1b8AO4eRkb/CjP2WT1ifBw7Hqa/0o8=
-            type: binary
-            url: https://unofficial-builds.nodejs.org/download/release/v26.15.1/node-v26.15.1-linux-arm64-musl.tar.gz
-          targets:
-            - cpu: arm64
-              os: linux
-              libc: musl
-        - resolution:
-            archive: tarball
-            bin:
-              node: bin/node
-            integrity: sha256-7+5PBk3KdEWxAod5SICGWBR3R9uUCo+gt4bGTFQ+N6Q=
-            type: binary
-            url: https://unofficial-builds.nodejs.org/download/release/v26.15.1/node-v26.15.1-linux-x64-musl.tar.gz
-          targets:
-            - cpu: x64
-              os: linux
-              libc: musl
     version: 26.15.1
     hasBin: true
 
@@ -7964,6 +7907,11 @@ packages:
       typescript:
         optional: true
 
+  varlock@1.26.0:
+    resolution: {integrity: sha512-7psnqkd8jA/t86LVwEkd6NJcO8XZbpValZwqC5NdM1Ue8q1z9UCHvPPFnq+OZN+5QqyVwsOFuhkTyAHB5EY/vQ==}
+    engines: {bun: '>=1.3.3', node: '>=22.3.0'}
+    hasBin: true
+
   verkit@0.4.1:
     resolution: {integrity: sha512-mMVzj0TXExtVdlDEq+Mzp0eyOuyznNpFobNM3uAqe3HVm/Ps2c+u17BligMkZjZCA6EiXpoon8iRTer3iu40SQ==}
     engines: {node: '>=18.12.0'}
@@ -9070,8 +9018,6 @@ snapshots:
       '@emnapi/runtime': 1.11.2
       '@tybys/wasm-util': 0.10.3
     optional: true
-
-  '@next/env@16.5.1': {}
 
   '@next/safe-image-optimization-darwin-arm64@0.0.5':
     optional: true
@@ -12113,19 +12059,19 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  '@storybook/nextjs-vite@11.0.7(@babel/core@7.29.7(supports-color@7.2.0))(@joshwooding/vite-plugin-react-docgen-typescript@0.7.0(typescript@7.1.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0)))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-docgen-typescript@2.4.0(typescript@7.1.2))(react-docgen@8.0.2(supports-color@7.2.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.7(@types/react@19.3.3)(react@19.3.1))(supports-color@7.2.0)(typescript@7.1.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0))':
+  '@storybook/nextjs-vite@11.0.7(@babel/core@7.29.7(supports-color@7.2.0))(@joshwooding/vite-plugin-react-docgen-typescript@0.7.0(typescript@7.1.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0)))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(react-docgen-typescript@2.4.0(typescript@7.1.2))(react-docgen@8.0.2(supports-color@7.2.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.7(@types/react@19.3.3)(react@19.3.1))(supports-color@7.2.0)(typescript@7.1.2)(varlock@1.26.0)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0))':
     dependencies:
       '@storybook/builder-vite': 11.0.7(storybook@11.0.7(@types/react@19.3.3)(react@19.3.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0))
       '@storybook/react': 11.0.7(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-docgen-typescript@2.4.0(typescript@7.1.2))(react-docgen@8.0.2(supports-color@7.2.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.7(@types/react@19.3.3)(react@19.3.1))(typescript@7.1.2)
       '@storybook/react-vite': 11.0.7(@joshwooding/vite-plugin-react-docgen-typescript@0.7.0(typescript@7.1.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0)))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-docgen-typescript@2.4.0(typescript@7.1.2))(react-docgen@8.0.2(supports-color@7.2.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.7(@types/react@19.3.3)(react@19.3.1))(typescript@7.1.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0))
-      next: 16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next: 16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       storybook: 11.0.7(@types/react@19.3.3)(react@19.3.1)
       styled-jsx: 5.1.6(@babel/core@7.29.7(supports-color@7.2.0))(react@19.3.1)
       typescript: 7.1.2
       vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0)
-      vite-plugin-storybook-nextjs: 11.0.7(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(storybook@11.0.7(@types/react@19.3.3)(react@19.3.1))(supports-color@7.2.0)(typescript@7.1.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0))
+      vite-plugin-storybook-nextjs: 11.0.7(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(storybook@11.0.7(@types/react@19.3.3)(react@19.3.1))(supports-color@7.2.0)(typescript@7.1.2)(varlock@1.26.0)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0))
     optionalDependencies:
       '@joshwooding/vite-plugin-react-docgen-typescript': 0.7.0(typescript@7.1.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0))
       '@types/react': 19.3.3
@@ -12137,6 +12083,7 @@ snapshots:
       - babel-plugin-macros
       - rollup
       - supports-color
+      - varlock
 
   '@storybook/react-vite@11.0.7(@joshwooding/vite-plugin-react-docgen-typescript@0.7.0(typescript@7.1.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0)))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-docgen-typescript@2.4.0(typescript@7.1.2))(react-docgen@8.0.2(supports-color@7.2.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.7(@types/react@19.3.3)(react@19.3.1))(typescript@7.1.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0))':
     dependencies:
@@ -12176,20 +12123,6 @@ snapshots:
       tslib: 2.8.1
 
   '@swc/helpers@0.5.24': {}
-
-  '@t3-oss/env-core@0.13.10(typescript@7.1.2)(valibot@1.5.0(typescript@7.1.2))(zod@4.6.7)':
-    optionalDependencies:
-      typescript: 7.1.2
-      valibot: 1.5.0(typescript@7.1.2)
-      zod: 4.6.7
-
-  '@t3-oss/env-nextjs@0.13.10(typescript@7.1.2)(valibot@1.5.0(typescript@7.1.2))(zod@4.6.7)':
-    dependencies:
-      '@t3-oss/env-core': 0.13.10(typescript@7.1.2)(valibot@1.5.0(typescript@7.1.2))(zod@4.6.7)
-    optionalDependencies:
-      typescript: 7.1.2
-      valibot: 1.5.0(typescript@7.1.2)
-      zod: 4.6.7
 
   '@tailwindcss/node@4.3.3':
     dependencies:
@@ -12346,22 +12279,22 @@ snapshots:
       esm-env: 1.2.2
       tmcp: 1.20.1(typescript@7.1.2)
 
-  '@trpc/client@11.29.5(@trpc/server@11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.1.2))(typescript@7.1.2)':
+  '@trpc/client@11.29.5(@trpc/server@11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(typescript@7.1.2))(typescript@7.1.2)':
     dependencies:
-      '@trpc/server': 11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.1.2)
+      '@trpc/server': 11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(typescript@7.1.2)
       typescript: 7.1.2
 
-  '@trpc/server@11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.1.2)':
+  '@trpc/server@11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(typescript@7.1.2)':
     dependencies:
       typescript: 7.1.2
     optionalDependencies:
-      next: 16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next: 16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0)
 
-  '@trpc/tanstack-react-query@11.29.5(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@trpc/client@11.29.5(@trpc/server@11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.1.2))(typescript@7.1.2))(@trpc/server@11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.1.2))(react@19.3.1)(typescript@7.1.2)':
+  '@trpc/tanstack-react-query@11.29.5(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@trpc/client@11.29.5(@trpc/server@11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(typescript@7.1.2))(typescript@7.1.2))(@trpc/server@11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(typescript@7.1.2))(react@19.3.1)(typescript@7.1.2)':
     dependencies:
       '@tanstack/react-query': 5.108.7(@types/react@19.3.3)(react@19.3.1)
-      '@trpc/client': 11.29.5(@trpc/server@11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.1.2))(typescript@7.1.2)
-      '@trpc/server': 11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.1.2)
+      '@trpc/client': 11.29.5(@trpc/server@11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(typescript@7.1.2))(typescript@7.1.2)
+      '@trpc/server': 11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(typescript@7.1.2)
       react: 19.3.1
       typescript: 7.1.2
 
@@ -12674,6 +12607,23 @@ snapshots:
   '@valibot/to-json-schema@1.8.0(valibot@1.5.0(typescript@7.1.2))':
     dependencies:
       valibot: 1.5.0(typescript@7.1.2)
+
+  '@varlock/native-helper-darwin@1.24.1':
+    optional: true
+
+  '@varlock/native-helper-linux-arm64@1.24.0':
+    optional: true
+
+  '@varlock/native-helper-linux-x64@1.24.0':
+    optional: true
+
+  '@varlock/native-helper-win32-x64@1.24.0':
+    optional: true
+
+  '@varlock/nextjs-integration@2.0.1(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(varlock@1.26.0)':
+    dependencies:
+      next: 16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0)
+      varlock: 1.26.0
 
   '@visx/curve@4.0.1-alpha.0':
     dependencies:
@@ -13389,17 +13339,6 @@ snapshots:
     dependencies:
       esutils: 2.0.3
     optional: true
-
-  dotenv-cli@11.0.0:
-    dependencies:
-      cross-spawn: 7.1.2
-      dotenv: 17.4.2
-      dotenv-expand: 12.0.3
-      minimist: 1.2.8
-
-  dotenv-expand@12.0.3:
-    dependencies:
-      dotenv: 16.6.1
 
   dotenv@16.6.1: {}
 
@@ -14225,10 +14164,10 @@ snapshots:
       is-node-process: 1.2.0
       msw: 2.12.7(@types/node@26.6.12)(typescript@7.1.2)
 
-  msw-trpc@2.0.1(@trpc/server@11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.1.2))(msw@2.12.7(@types/node@26.6.12)(typescript@7.1.2))(typescript@7.1.2):
+  msw-trpc@2.0.1(@trpc/server@11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(typescript@7.1.2))(msw@2.12.7(@types/node@26.6.12)(typescript@7.1.2))(typescript@7.1.2):
     dependencies:
-      '@trpc/client': 11.29.5(@trpc/server@11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.1.2))(typescript@7.1.2)
-      '@trpc/server': 11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.1.2)
+      '@trpc/client': 11.29.5(@trpc/server@11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(typescript@7.1.2))(typescript@7.1.2)
+      '@trpc/server': 11.29.5(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(typescript@7.1.2)
       msw: 2.12.7(@types/node@26.6.12)(typescript@7.1.2)
     transitivePeerDependencies:
       - typescript
@@ -14321,9 +14260,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0):
     dependencies:
-      '@next/env': 16.5.1
+      '@next/env': '@varlock/nextjs-integration@2.0.1(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(varlock@1.26.0)'
       '@next/safe-image-optimization': 0.0.5
       '@swc/helpers': 0.5.24
       baseline-browser-mapping: 2.11.25
@@ -14350,10 +14289,11 @@ snapshots:
       - '@next/safe-image-optimization-wasm32'
       - '@types/node'
       - babel-plugin-macros
+      - varlock
 
-  nextjs-toploader@3.9.17(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  nextjs-toploader@3.9.17(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
-      next: 16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next: 16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0)
       nprogress: 0.2.0
       prop-types: 15.8.1
       react: 19.3.1
@@ -14384,12 +14324,12 @@ snapshots:
 
   nprogress@0.2.0: {}
 
-  nuqs@2.8.6(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1):
+  nuqs@2.8.6(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(react@19.3.1):
     dependencies:
       '@standard-schema/spec': 1.0.0
       react: 19.3.1
     optionalDependencies:
-      next: 16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next: 16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0)
 
   nypm@0.6.12:
     dependencies:
@@ -15870,15 +15810,22 @@ snapshots:
     optionalDependencies:
       typescript: 7.1.2
 
+  varlock@1.26.0:
+    optionalDependencies:
+      '@varlock/native-helper-darwin': 1.24.1
+      '@varlock/native-helper-linux-arm64': 1.24.0
+      '@varlock/native-helper-linux-x64': 1.24.0
+      '@varlock/native-helper-win32-x64': 1.24.0
+
   verkit@0.4.1: {}
 
-  vite-plugin-storybook-nextjs@11.0.7(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(storybook@11.0.7(@types/react@19.3.3)(react@19.3.1))(supports-color@7.2.0)(typescript@7.1.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0)):
+  vite-plugin-storybook-nextjs@11.0.7(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(storybook@11.0.7(@types/react@19.3.3)(react@19.3.1))(supports-color@7.2.0)(typescript@7.1.2)(varlock@1.26.0)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0)):
     dependencies:
-      '@next/env': 16.5.1
+      '@next/env': '@varlock/nextjs-integration@2.0.1(next@16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(varlock@1.26.0)'
       '@rollup/pluginutils': 5.3.0
       magic-string: 0.30.21
       module-alias: 2.2.3
-      next: 16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next: 16.5.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0)
       pathe: 2.0.3
       probe-image-size: 7.4.0(supports-color@7.2.0)
       semver: 7.8.6
@@ -15889,6 +15836,7 @@ snapshots:
     transitivePeerDependencies:
       - rollup
       - supports-color
+      - varlock
 
   vite@8.4.2(@types/node@25.0.3)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0):
     dependencies:

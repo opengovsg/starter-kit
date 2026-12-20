@@ -1,4 +1,8 @@
+import { varlockNextConfigPlugin } from '@varlock/nextjs-integration/plugin'
+
 const { env } = await import('./src/env.ts')
+
+const withVarlock = varlockNextConfigPlugin()
 
 /** @type {import("next").NextConfig} */
 const config = {
@@ -65,4 +69,4 @@ const config = {
   output: undefined,
 }
 
-export default config
+export default withVarlock(config)

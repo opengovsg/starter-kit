@@ -82,10 +82,13 @@
     "DD_*",
     "NODE_ENV",
     "CI",
-    "SKIP_ENV_VALIDATION",
+    "E2E_ENV",
     "VERCEL",
     "VERCEL_ENV",
     "VERCEL_URL",
+    "__VARLOCK_ENV",
+    "_VARLOCK_*",
+    "VARLOCK_TELEMETRY_DISABLED",
     "npm_lifecycle_event"
   ]
 }

@@ -140,7 +140,7 @@ const config = defineAcmeConfig({
     tailwindcssOxlint('src/app/globals.css'),
     acme,
   ],
-  ignorePatterns: ['public/mockServiceWorker.js'],
+  ignorePatterns: ['public/mockServiceWorker.js', 'src/varlock-env.ts'],
   overrides: [
     {
       files: ['**/*.{js,ts,tsx}'],

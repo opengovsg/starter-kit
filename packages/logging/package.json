@@ -18,9 +18,8 @@
   },
   "dependencies": {
     "@opengovsg/logging": "catalog:",
-    "@t3-oss/env-core": "catalog:t3-env",
     "dd-trace": "catalog:",
-    "zod": "catalog:"
+    "varlock": "catalog:"
   },
   "devDependencies": {
     "@acme/oxlint-config": "workspace:*",

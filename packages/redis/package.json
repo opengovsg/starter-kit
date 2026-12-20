@@ -25,9 +25,8 @@
     "typecheck": "tsrs --noEmit --emitDeclarationOnly false --fast"
   },
   "dependencies": {
-    "@t3-oss/env-core": "catalog:t3-env",
     "ioredis": "^6.2.0",
-    "zod": "catalog:"
+    "varlock": "catalog:"
   },
   "devDependencies": {
     "@acme/oxlint-config": "workspace:*",

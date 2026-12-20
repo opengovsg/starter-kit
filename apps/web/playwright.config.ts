@@ -1,9 +1,16 @@
+import { createRequire } from 'node:module'
 import path from 'node:path'
 
 import { defineConfig, devices } from '@playwright/test'
 import { ROLES, storageStateFor } from '~tests/e2e/helpers/auth'
 
+// Load the committed e2e values, then let Varlock validate them against the schema.
+// Imports are hoisted, so auto-load has to run after these assignments.
+process.env.E2E_ENV = '1'
+
 process.loadEnvFile(path.resolve(import.meta.dirname, '.env.e2e'))
+
+createRequire(import.meta.url)('varlock/auto-load')
 
 const isCI = Boolean(process.env.CI)
 

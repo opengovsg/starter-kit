@@ -31,6 +31,7 @@
     "turbo": "^2.11.11",
     "typescript": "catalog:",
     "ultracite": "catalog:",
+    "varlock": "catalog:",
     "vitest": "catalog:vitest"
   },
   "devEngines": {

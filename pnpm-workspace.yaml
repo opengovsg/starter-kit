@@ -17,8 +17,8 @@ catalog:
   'eslint-plugin-playwright': ^2.12.2
   'eslint-plugin-regexp': ^3.3.3
   dd-trace: ^6.21.0
-  dotenv-cli: ^11.0.0
   oxfmt: ^0.75.0
+  varlock: ^1.26.0
   prisma-extension-kysely: ^4.0.0
   prisma-kysely: ^3.1.0
   react-aria-components: 1.16.0
@@ -60,9 +60,6 @@ catalogs:
     eslint-plugin-storybook: ^11.0.5
     storybook: ^11.0.5
     storybook-addon-vite-mock: ^2.2.0
-  t3-env:
-    '@t3-oss/env-core': ^0.13.10
-    '@t3-oss/env-nextjs': ^0.13.10
   tailwindcss4:
     '@tailwindcss/postcss': ^4.3.4
     '@tailwindcss/vite': ^4.3.4
@@ -132,6 +129,8 @@ allowBuilds:
   ssh2: false
 
 overrides:
+  # Next.js loads env through @next/env. Varlock replaces that package.
+  '@next/env': 'npm:@varlock/nextjs-integration@2.0.1'
   # @storybook/addon-mcp → @tmcp/adapter-valibot → @valibot/to-json-schema@1.8.0 requires valibot ^1.5.0
   valibot: ^1.5.0
   '@types/minimatch': 5.1.2

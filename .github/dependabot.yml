@@ -80,10 +80,11 @@ updates:
         patterns:
           - 'playwright'
           - '@playwright/*'
-      t3-env:
+      varlock:
         applies-to: version-updates
         patterns:
-          - '@t3-oss/*'
+          - 'varlock'
+          - '@varlock/*'
       oui:
         applies-to: version-updates
         patterns:

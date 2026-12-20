@@ -2,6 +2,7 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 
 import type { StorybookConfig } from '@storybook/nextjs-vite'
+import 'varlock/auto-load'
 
 const require = createRequire(import.meta.url)
 

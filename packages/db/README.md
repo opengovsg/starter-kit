@@ -30,7 +30,7 @@ import { db } from '@acme/db'
 
 ### 1. Configure Environment Variables
 
-Create a `.env` file in the root of your monorepo with your database URL (you can do this by copying the existing `.env.example`):
+Create a `.env` file in the root of your monorepo with your database URL. The root `.env.schema` already defaults local development to the Docker Postgres URL:
 
 ```env
 DATABASE_URL="postgresql://user:password@localhost:5432/database"

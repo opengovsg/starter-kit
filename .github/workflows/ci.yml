@@ -30,9 +30,11 @@ jobs:
       - name: Setup
         uses: ./tooling/github/setup
 
-      - name: Copy env
+      - name: Validate env schema
         shell: bash
-        run: cp .env.example .env
+        run: |
+          echo "SESSION_SECRET=$(openssl rand -hex 32)" > .env
+          pnpm exec varlock load --agent
 
       - name: Lint
         run: pnpm lint && pnpm lint:ws
@@ -62,9 +64,9 @@ jobs:
       - name: Setup
         uses: ./tooling/github/setup
 
-      - name: Copy env
+      - name: Prepare env
         shell: bash
-        run: cp .env.example .env
+        run: echo "SESSION_SECRET=$(openssl rand -hex 32)" > .env
 
       - name: Typecheck
         run: pnpm typecheck

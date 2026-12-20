@@ -6,6 +6,7 @@ export default defineConfig({
   ignorePatterns: [
     ...(ultracite.ignorePatterns ?? []),
     'turbo/generators/templates/**/*.hbs',
+    '**/varlock-env.ts',
   ],
   semi: false,
   singleQuote: true,

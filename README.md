@@ -108,11 +108,12 @@ In summary:
 pnpm i
 
 # Configure environment variables
-# There is an `.env.example` in the root directory you can use for reference
-cp .env.example .env
-# Generate the session secret. .env.example leaves it blank on purpose,
-# so the app refuses to start with a shared, publicly known key.
-echo "SESSION_SECRET=$(openssl rand -hex 32)" >> .env
+# `.env.schema` is the committed source of truth: types, defaults, and which keys are secret.
+# `.env` only needs values that are secret or differ from those defaults.
+# Generate the session secret. The schema refuses to start without one.
+echo "SESSION_SECRET=$(openssl rand -hex 32)" > .env
+# Check the schema before starting the app. Sensitive values are redacted.
+pnpm exec varlock load
 
 # Start docker containers
 # use `docker compose down` to stop the containers afterwards
@@ -130,7 +131,7 @@ Every deployed environment needs the key: without it, sign-in fails rather than 
 
 ⚠️ When adding client-only environment variables in NextJS, you must prefix the variable with `NEXT_PUBLIC_` to ensure that the variable is exposed to the browser. For example, if you want to add a variable called `MY_ENV_VAR`, you should add it to your `.env` file as `NEXT_PUBLIC_MY_ENV_VAR`.
 
-You will also need to update the various environment files (like [apps/web/src/env.ts](apps/web/src/env.ts#L5) or [packages/db/src/env.ts](packages/db/src/env.ts#L6)) to explicitly reference the variable so NextJS will correctly bundle the environment variable into the client-side bundle.
+Add the variable to the root [`.env.schema`](.env.schema). Mark browser-safe keys `@public` (the `NEXT_PUBLIC_` prefix is treated as public). Packages import only the keys they read.
 
 ### 2. Adding a new package
 

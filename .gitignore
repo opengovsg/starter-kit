@@ -32,8 +32,10 @@ yarn-error.log*
 **/.env
 **/.env.*
 
-# Except for .env.example and .env.test
-!.env.example
+# Schema files are the committed source of truth. `.env.e2e` holds non-secret test values.
+!**/.env.schema
+!.env.e2e
+!**/.env.e2e
 !.env.test
 
 # vercel
