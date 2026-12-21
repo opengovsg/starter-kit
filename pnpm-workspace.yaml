@@ -24,6 +24,13 @@ catalog:
   react-aria-components: 1.16.0
   react-hook-form: ^7.69.0
   sherif: ^1.13.0
+  # Exact pin: tsrs is our compiler and type-checker, and the npm name
+  # changed owner (older versions came from a different publisher).
+  # Verified 2026-12-21: tsrs and all 8 @tsrs/* binaries at 7.1.0 carry
+  # valid registry signatures and SLSA provenance (`npm audit signatures`)
+  # from oxc-project/tsrs .github/workflows/release.yml @ a65767f, and the
+  # pnpm-lock.yaml integrity hashes match. On a bump, repeat that check.
+  # trustPolicy then rejects any later release without provenance.
   tsrs: 7.1.0
   typescript: ^7.1.2
   ultracite: ^8.3.1
