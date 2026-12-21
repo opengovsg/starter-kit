@@ -30,7 +30,8 @@ catalog:
   # valid registry signatures and SLSA provenance (`npm audit signatures`)
   # from oxc-project/tsrs .github/workflows/release.yml @ a65767f, and the
   # pnpm-lock.yaml integrity hashes match. On a bump, repeat that check.
-  # trustPolicy then rejects any later release without provenance.
+  # trustPolicy then rejects a later release without provenance, unless it
+  # is older than trustPolicyIgnoreAfter (1 year).
   tsrs: 7.1.0
   typescript: ^7.1.2
   ultracite: ^8.3.1
