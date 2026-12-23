@@ -53,11 +53,11 @@ jobs:
         uses: ./tooling/github/setup
       # Build here rather than inside the Chromatic action, so the PR's
       # Storybook build never runs with the project token in its env.
-      # --stats-json writes preview-stats.json for TurboSnap (onlyChanged).
+      # --stats-json writes preview-stats.json for TurboSnap (on by default in CLI 19+).
       - name: Build Storybook
         run: pnpm --filter @acme/web build-storybook --stats-json
       - name: Publish to Chromatic
-        uses: chromaui/action@0d3e4f43ea1ef503ce91c195428961bf55e57300 # v19.0.0
+        uses: chromaui/action@b89b03bdfe16d94ac5117dde8d322d02d278d9ff # v19.0.3
         with:
           workingDir: apps/web
           storybookBaseDir: apps/web
