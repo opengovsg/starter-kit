@@ -1,8 +1,12 @@
 import Redis, { Cluster } from 'ioredis'
 
+import { createBaseLogger } from '@acme/logging'
+
 import type { CacheConfig } from './config'
 import { resolveCacheConfig } from './config'
 import { env } from './env'
+
+const logger = createBaseLogger.system({ path: 'redis' })
 
 declare global {
   var redis: ReturnType<typeof createRedisClient> | undefined
@@ -62,9 +66,10 @@ const createRedisClient = (): Redis | Cluster | null => {
   const config = resolveCacheConfig(env, process.env.NODE_ENV)
 
   if (config.kind === 'none') {
-    console.warn(
-      'No cache configured: rate limits are kept in memory per instance. Set CACHE_URL or CACHE_HOSTNAME to share them across instances.'
-    )
+    logger.warn({
+      message:
+        'No cache configured: rate limits are kept in memory per instance. Set CACHE_URL or CACHE_HOSTNAME to share them across instances.',
+    })
 
     return null
   }
@@ -72,7 +77,10 @@ const createRedisClient = (): Redis | Cluster | null => {
   const client = connect(config)
 
   client.on('error', (err: Error) => {
-    console.error('Redis client error:', err.message)
+    logger.error({
+      error: err,
+      message: 'Redis client error',
+    })
   })
 
   return client
