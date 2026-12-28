@@ -47,14 +47,14 @@ describe('user.service', () => {
       // Verify account was created
       const account = await db.account.findFirst({
         where: {
-          provider: AccountProvider.Email,
+          providerId: AccountProvider.Email,
           userId: user.id,
         },
       })
 
       expect(account).toStrictEqual(
         expect.objectContaining({
-          providerAccountId: email,
+          accountId: email,
         })
       )
     })
@@ -116,7 +116,7 @@ describe('user.service', () => {
       // Should only have one account in database
       const accounts = await db.account.findMany({
         where: {
-          provider: AccountProvider.Email,
+          providerId: AccountProvider.Email,
           userId: user1.id,
         },
       })
@@ -170,12 +170,12 @@ describe('user.service', () => {
 
       const account = await db.account.findFirst({
         where: {
-          provider: AccountProvider.Email,
+          providerId: AccountProvider.Email,
           userId: user.id,
         },
       })
 
-      expect(account?.providerAccountId).toBe(email)
+      expect(account?.accountId).toBe(email)
     })
 
     it('should create user and account in a transaction', async () => {
@@ -191,7 +191,7 @@ describe('user.service', () => {
 
       const account = await db.account.findFirst({
         where: {
-          provider: AccountProvider.Email,
+          providerId: AccountProvider.Email,
           userId: user.id,
         },
       })
@@ -224,7 +224,7 @@ describe('user.service', () => {
           async (user) =>
             await db.account.count({
               where: {
-                provider: AccountProvider.Email,
+                providerId: AccountProvider.Email,
                 userId: user.id,
               },
             })
@@ -266,8 +266,8 @@ describe('user.service', () => {
         },
       })
 
-      expect(account?.provider).toBe(AccountProvider.Email)
-      expect(account?.provider).toBe('email')
+      expect(account?.providerId).toBe(AccountProvider.Email)
+      expect(account?.providerId).toBe('email')
     })
   })
 

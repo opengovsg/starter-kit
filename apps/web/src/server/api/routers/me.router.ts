@@ -7,7 +7,7 @@ export const meRouter = createTRPCRouter({
   get: protectedProcedure.query(async ({ ctx }) => {
     const user = await getUserById(ctx.session.userId)
 
-    // The session outlives a deleted user; the client's UNAUTHORIZED handler signs them out.
+    // Sessions are deleted with their user, so this is only a race with that delete.
     if (user === null) {
       throw new TRPCError({ code: 'UNAUTHORIZED' })
     }

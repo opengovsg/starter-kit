@@ -2,8 +2,7 @@
 
 > Looking for the older version of Starter Kit? Check out the [`v2` branch](https://github.com/opengovsg/starter-kit/tree/v2).
 
-A technical kit to quickly build new products from
-[Open Government Products](https://open.gov.sg), Singapore.
+A technical kit to quickly build new products from [Open Government Products](https://open.gov.sg), Singapore.
 
 ## Features
 
@@ -11,6 +10,7 @@ A technical kit to quickly build new products from
 - 🧙‍♂️ E2E typesafety with [tRPC v11](https://trpc.io)
 - ⚡ Full-stack React with [Next.js v16](https://nextjs.org)
 - 🌈 Database with [Prisma](https://www.prisma.io/)
+- 🔑 Email OTP sign-in, with sessions by [Better Auth](https://www.better-auth.com/)
 - ⚙️ VSCode extensions
 - 🎨 Oxlint + Oxfmt
 - 💚 CI setup using GitHub Actions:
@@ -89,8 +89,7 @@ Then, follow the instructions to get started.
 
 ### Using GitHub Codespaces
 
-Follow the official GitHub [guide](https://docs.github.com/en/codespaces/developing-in-codespaces/creating-a-codespace-for-a-repository)
-for developing with a codespace.
+Follow the official GitHub [guide](https://docs.github.com/en/codespaces/developing-in-codespaces/creating-a-codespace-for-a-repository) for developing with a codespace.
 
 ### Using your local developer environment
 
@@ -122,9 +121,7 @@ docker compose up -d
 pnpm db:push
 ```
 
-Optionally set `POSTMAN_API_KEY` to send login OTP emails via [Postman](https://postman.gov.sg).
-If not set, OTP emails are logged to the console under `pnpm dev` only.
-Every deployed environment needs the key: without it, sign-in fails rather than writing OTPs to logs.
+Optionally set `POSTMAN_API_KEY` to send login OTP emails via [Postman](https://postman.gov.sg). If not set, OTP emails are logged to the console under `pnpm dev` only. Every deployed environment needs the key: without it, sign-in fails rather than writing OTPs to logs.
 
 #### Retrieving client-side environment variables in code
 
@@ -140,14 +137,11 @@ The generator sets up the `package.json`, `tsconfig.json` and a `index.ts`, as w
 
 ## Deployment
 
-Follow these instructions if you are familiar with building applications,
-and/or are in a hurry to prepare an environment to work on your product.
+Follow these instructions if you are familiar with building applications, and/or are in a hurry to prepare an environment to work on your product.
 
 If you are new, see our [Getting Started guide](https://start.open.gov.sg/docs/getting-started/prerequisites).
 
-If you are exploring what else you can do with Starter Kit,
-a more comprehensive set of documentation, including guides
-and tutorials, can be found [here](https://start.open.gov.sg).
+If you are exploring what else you can do with Starter Kit, a more comprehensive set of documentation, including guides and tutorials, can be found [here](https://start.open.gov.sg).
 
 > The Vercel deployment outlined below is optimised for quick prototyping and development. It is **not recommended** for serious production use. \
 > \
@@ -169,31 +163,40 @@ Let's deploy the Next.js application to [Vercel](https://vercel.com). If you've 
 
 The deployment needs a few environment variables to be set for it to function. They are:
 
-| Name                 | What It Is                                                                                                                                                                                                               | Example                                                                     |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
-| `CACHE_URL`          | A `rediss://` connection string for a single-endpoint cache, e.g. the TCP URL of an Upstash database. See [Cache](#cache)                                                                                                | rediss://default:token@xyz.upstash.io:6379                                  |
-| `DATABASE_URL`       | The connection string for your database. This should have been obtained from Neon                                                                                                                                        | postgresql://user:pass@xyz.ap-southeast-1.aws.neon.tech/app?sslmode=require |
-| `POSTMAN_API_KEY`    | An API key to send email via Postman                                                                                                                                                                                     | asdfn_v1_6DBRljleevjsd9DHPThsKDVDSenssCwW9zfA8W2ddf/T                       |
-| `SESSION_SECRET`     | A random key that signs session cookies. Generate a fresh one per environment with `openssl rand -hex 32`                                                                                                                | 64 hex characters from `openssl rand -hex 32`                               |
-| `TRUSTED_PROXY_HOPS` | Optional. How many proxies in front of the app append to `x-forwarded-for`; the client IP is read that many entries from the right. Defaults to 1 (Vercel, or a single AWS ALB). Use 2 for CloudFront in front of an ALB | 2                                                                           |
+| Name | What It Is | Example |
+| --- | --- | --- |
+| `CACHE_URL` | A `rediss://` connection string for a single-endpoint cache, e.g. the TCP URL of an Upstash database. See [Cache](#cache) | rediss://default:token@xyz.upstash.io:6379 |
+| `DATABASE_URL` | The connection string for your database. This should have been obtained from Neon | postgresql://user:pass@xyz.ap-southeast-1.aws.neon.tech/app?sslmode=require |
+| `POSTMAN_API_KEY` | An API key to send email via Postman | asdfn_v1_6DBRljleevjsd9DHPThsKDVDSenssCwW9zfA8W2ddf/T |
+| `SESSION_SECRET` | A random key that signs session cookies. Generate a fresh one per environment with `openssl rand -hex 32` | 64 hex characters from `openssl rand -hex 32` |
+| `TRUSTED_PROXY_HOPS` | Optional. How many proxies in front of the app append to `x-forwarded-for`; the client IP is read that many entries from the right. Defaults to 1 (Vercel, or a single AWS ALB). Use 2 for CloudFront in front of an ALB | 2 |
 
 #### Cache
 
-The cache is optional.
-Without one, rate limits are kept in memory, per instance, which is fine for a single instance.
-Add a Redis or Valkey cache to share them across instances.
-In production, a configured cache must use TLS.
+The cache is optional. Without one, rate limits are kept in memory, per instance, which is fine for a single instance. Add a Redis or Valkey cache to share them across instances. In production, a configured cache must use TLS.
 
 - **Vercel**: create an [Upstash](https://upstash.com) Redis database and set `CACHE_URL` to its `rediss://` TCP connection string.
-- **AWS (ElastiCache or MemoryDB)**: set `CACHE_HOSTNAME`, `CACHE_PORT`, and `CACHE_USERNAME`/`CACHE_PASSWORD` for an ACL user.
-  TLS is on by default in production.
-  Set `CACHE_CLUSTER=true` for MemoryDB, ElastiCache Serverless, or any cluster-mode endpoint.
+- **AWS (ElastiCache or MemoryDB)**: set `CACHE_HOSTNAME`, `CACHE_PORT`, and `CACHE_USERNAME`/`CACHE_PASSWORD` for an ACL user. TLS is on by default in production. Set `CACHE_CLUSTER=true` for MemoryDB, ElastiCache Serverless, or any cluster-mode endpoint.
 
 To allow a plaintext connection to the cache, which you should only do for low-risk deployments, set `CACHE_ALLOW_INSECURE=true`.
 
 #### One-click deploy
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fopengovsg%2Fstarter-kit%2Ftree%2Fmain&env=SESSION_SECRET,POSTMAN_API_KEY)
+
+### Signing users out
+
+Each signed-in browser is a row in the `Session` table, and every request checks it. Delete the rows and those browsers are signed out on their next request.
+
+```sql
+-- One user, e.g. their account is compromised
+DELETE FROM "Session" WHERE user_id = (SELECT id FROM "User" WHERE email = 'user@example.com');
+
+-- Everyone
+DELETE FROM "Session";
+```
+
+If `SESSION_SECRET` itself has leaked, rotate it as well: a new secret makes every existing cookie invalid.
 
 ## References
 

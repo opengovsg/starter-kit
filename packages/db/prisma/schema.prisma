@@ -24,12 +24,13 @@ generator kysely {
   readOnlyIds  = true
 }
 
+// Email OTPs issued by our own sign-in flow (apps/web/src/server/modules/auth).
+// Not to be confused with `Verification`, which better-auth owns.
 model VerificationToken {
   identifier String   @id
   // Recipient mailbox (lowercased, +tag stripped), so issuance can be
-  // throttled per mailbox. The default keeps rows from older deployments
-  // valid during a rolling deploy or rollback.
-  email      String   @default("")
+  // throttled per mailbox.
+  email      String
   token      String
   attempts   Int      @default(0)
   issuedAt   DateTime @default(now()) @db.Timestamptz(3)
@@ -43,18 +44,67 @@ model User {
   email    String    @unique
   image    String?
   accounts Account[]
+  sessions Session[]
+
+  // Read and written by better-auth.
+  emailVerified Boolean  @default(false)
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @default(now()) @updatedAt @db.Timestamptz(3)
 
   lastLogin DateTime? @db.Timestamptz(3)
 }
 
-model Account {
-  id                String @id @default(cuid(2))
-  provider          String
-  providerAccountId String
+// Owned by better-auth: one row per signed-in browser. Deleting a row signs
+// that browser out.
+model Session {
+  id        String   @id @default(cuid(2))
+  token     String   @unique
+  expiresAt DateTime @db.Timestamptz(3)
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3)
 
   userId String @map("user_id")
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([provider, providerAccountId])
   @@index([userId])
+}
+
+// better-auth's account table: how a user signs in. Email OTP sign-in writes
+// `providerId: "email"` with the address as `accountId`. The token and password
+// fields are for better-auth's social and password sign-in, unused until then.
+model Account {
+  id         String @id @default(cuid(2))
+  providerId String
+  accountId  String
+
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+// Owned by better-auth: short-lived values for its own flows (OAuth state,
+// email verification). Empty while email OTP is the only sign-in method.
+model Verification {
+  id         String   @id @default(cuid(2))
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@index([identifier])
 }
