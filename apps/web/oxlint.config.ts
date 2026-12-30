@@ -60,8 +60,7 @@ const restrictPublicProcedure = {
   group: ['**/trpc'],
   importNames: ['publicProcedure'],
   allowTypeImports: true,
-  message:
-    'Use protectedProcedure. Public procedures are limited to auth and healthcheck.',
+  message: 'Use protectedProcedure. Public procedures are limited to auth.',
 }
 
 interface RestrictedPath {
@@ -151,7 +150,7 @@ const config = defineAcmeConfig({
       },
     },
     {
-      files: ['src/server/api/root.ts', 'src/server/api/routers/auth/**'],
+      files: ['src/server/api/routers/auth/**'],
       rules: {
         'no-restricted-imports': ['error', restrictProcessEnvImport],
       },
