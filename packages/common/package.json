@@ -14,8 +14,8 @@
     "typecheck": "tsrs --noEmit --emitDeclarationOnly false --fast"
   },
   "dependencies": {
-    "@date-fns/tz": "^1.4.1",
-    "date-fns": "^4.1.0"
+    "@date-fns/tz": "^1.5.0",
+    "date-fns": "^4.4.0"
   },
   "devDependencies": {
     "@acme/oxlint-config": "workspace:*",

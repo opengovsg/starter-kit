@@ -5,9 +5,9 @@ packages:
 
 catalog:
   '@axe-core/playwright': ^4.14.1
-  '@hookform/resolvers': ^5.2.2
-  '@opengovsg/logging': ^0.5.1
-  '@opengovsg/validators': ^1.4.1
+  '@hookform/resolvers': ^7.1.0
+  '@opengovsg/logging': ^0.6.1
+  '@opengovsg/validators': ^1.4.2
   '@types/node': ^26.0.0
   'oxlint': ^1.100.0
   '@oxlint/plugins': ^1.100.0
@@ -16,13 +16,13 @@ catalog:
   '@e18e/eslint-plugin': ^0.8.1
   'eslint-plugin-playwright': ^2.12.3
   'eslint-plugin-regexp': ^3.3.3
-  dd-trace: ^6.21.0
+  dd-trace: ^6.32.0
   dotenv-cli: ^11.1.0
   oxfmt: ^0.85.0
   prisma-extension-kysely: ^4.0.0
   prisma-kysely: ^3.2.2
   react-aria-components: 1.23.0
-  react-hook-form: ^7.69.0
+  react-hook-form: ^7.94.0
   sherif: ^1.13.0
   tsrs: 7.1.0
   typescript: ^7.1.2
@@ -43,8 +43,8 @@ catalogs:
     react: ^19.3.1
     react-dom: ^19.3.1
   react-query5:
-    '@tanstack/react-query': ^5.108.7
-    '@tanstack/react-query-devtools': ^5.108.7
+    '@tanstack/react-query': ^5.109.0
+    '@tanstack/react-query-devtools': ^5.109.0
   storybook:
     '@storybook/addon-a11y': ^11.1.2
     '@storybook/addon-docs': ^11.1.2
@@ -60,9 +60,9 @@ catalogs:
     '@tailwindcss/vite': ^4.3.4
     tailwindcss: ^4.3.3
   trpc:
-    '@trpc/client': ^11.29.11
-    '@trpc/server': ^11.29.11
-    '@trpc/tanstack-react-query': ^11.29.11
+    '@trpc/client': ^11.37.2
+    '@trpc/server': ^11.37.2
+    '@trpc/tanstack-react-query': ^11.37.2
   vitest:
     '@vitest/coverage-v8': ^5.1.2
     vitest: ^5.1.2

@@ -4,7 +4,12 @@ import {
   QueryClient,
   QueryClientProvider,
 } from '@tanstack/react-query'
-import { createTRPCClient, httpLink, loggerLink } from '@trpc/client'
+import {
+  createTRPCClient,
+  httpLink,
+  loggerLink,
+  routerType,
+} from '@trpc/client'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
 import { deserialize, serialize } from 'superjson'
 
@@ -14,7 +19,8 @@ import { TRPCProvider } from '~/trpc/react'
 const hasWindow = () => 'window' in globalThis
 
 const createStorybookTrpcClient = (baseUrl: string) =>
-  createTRPCClient<AppRouter>({
+  createTRPCClient({
+    router: routerType<AppRouter>(),
     links: [
       loggerLink({
         enabled: () => true,

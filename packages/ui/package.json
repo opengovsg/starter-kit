@@ -20,7 +20,7 @@
     "@opengovsg/oui": "catalog:oui",
     "@opengovsg/oui-theme": "catalog:oui",
     "react-aria-components": "catalog:",
-    "react-icons": "^5.5.0",
+    "react-icons": "^5.7.0",
     "tailwind-variants": "^3.1.1"
   },
   "devDependencies": {
