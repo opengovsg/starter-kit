@@ -80,7 +80,7 @@
     "@vitest/coverage-v8": "catalog:vitest",
     "dotenv-cli": "catalog:",
     "msw": "^2.12.7",
-    "msw-storybook-addon": "^2.0.6",
+    "msw-storybook-addon": "^3.0.4",
     "msw-trpc": "^2.0.1",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
