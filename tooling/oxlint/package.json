@@ -37,7 +37,7 @@
   "devDependencies": {
     "@acme/tsconfig": "workspace:*",
     "@e18e/eslint-plugin": "catalog:",
-    "@interfere/landmines": "^0.1.1",
+    "@interfere/landmines": "^0.5.0",
     "@types/node": "catalog:",
     "eslint-plugin-playwright": "catalog:",
     "eslint-plugin-regexp": "catalog:",

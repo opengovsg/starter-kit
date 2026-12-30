@@ -23,12 +23,12 @@
     "vercel-build": "turbo run vercel-build"
   },
   "devDependencies": {
-    "@turbo/gen": "^2.11.11",
+    "@turbo/gen": "^2.11.18",
     "@vitest/coverage-v8": "catalog:vitest",
     "oxfmt": "catalog:",
     "sherif": "catalog:",
     "tsrs": "catalog:",
-    "turbo": "^2.11.11",
+    "turbo": "^2.11.18",
     "ultracite": "catalog:",
     "vitest": "catalog:vitest"
   },

@@ -350,6 +350,7 @@ describe('auth.service', () => {
       const wrongToken = 'WRONG6'
 
       await emailLogin({ codeChallenge, email })
+
       await expect(
         emailVerifyOtp({ codeVerifier, email, logger, token: wrongToken })
       ).rejects.toThrow(INVALID_OR_EXPIRED_MESSAGE)

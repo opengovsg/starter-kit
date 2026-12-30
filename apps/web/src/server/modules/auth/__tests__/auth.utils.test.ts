@@ -57,6 +57,7 @@ describe('auth.utils', () => {
   describe(createVfnPrefix, () => {
     it('should only contain uppercase letters from the allowed alphabet', () => {
       const prefix = createVfnPrefix()
+
       expect(prefix).toMatch(VFN_PREFIX_ALLOWED)
     })
 
@@ -69,6 +70,7 @@ describe('auth.utils', () => {
 
       // While theoretically they could be the same, the probability is very low
       const prefixes = new Set([prefix1, prefix2, prefix3, prefix4, prefix5])
+
       expect(prefixes.size).toBeGreaterThan(1)
     })
 
@@ -370,6 +372,7 @@ describe('auth.utils', () => {
       // Verify tokens are unique
       const tokenStrings = tokens.map((t) => t.token)
       const uniqueTokens = new Set(tokenStrings)
+
       expect(uniqueTokens.size).toBe(tokens.length)
     })
 
