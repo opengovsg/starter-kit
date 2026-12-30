@@ -30,13 +30,9 @@ catalog:
   zod: ^4.6.7
 
 catalogs:
-  next:
-    next: 16.5.3
   oui:
     '@opengovsg/oui': 0.0.52
     '@opengovsg/oui-theme': 0.0.52
-  playwright:
-    '@playwright/test': 1.65.1
   prisma:
     '@prisma/adapter-pg': 7.10.1
     '@prisma/client': 7.10.1

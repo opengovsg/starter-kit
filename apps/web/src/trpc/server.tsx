@@ -1,3 +1,4 @@
+/* oxlint-disable react-doctor/only-export-components -- Server-only module: Fast Refresh does not apply, and the tRPC helpers belong together. */
 import { cache } from 'react'
 
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query'

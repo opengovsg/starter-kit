@@ -255,10 +255,6 @@ catalogs:
     zod:
       specifier: ^4.6.7
       version: 4.6.7
-  next:
-    next:
-      specifier: 16.5.3
-      version: 16.5.3
   oui:
     '@opengovsg/oui':
       specifier: 0.0.52
@@ -266,10 +262,6 @@ catalogs:
     '@opengovsg/oui-theme':
       specifier: 0.0.52
       version: 0.0.52
-  playwright:
-    '@playwright/test':
-      specifier: 1.65.1
-      version: 1.65.1
   prisma:
     '@prisma/adapter-pg':
       specifier: 7.10.1
@@ -463,7 +455,7 @@ importers:
         specifier: ^5.1.16
         version: 5.1.16
       next:
-        specifier: catalog:next
+        specifier: 16.5.3
         version: 16.5.3(@opentelemetry/api@1.9.0)(@playwright/test@1.65.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       nextjs-toploader:
         specifier: ^3.9.17
@@ -521,7 +513,7 @@ importers:
         specifier: ^0.2.0
         version: 0.2.0(testcontainers@12.2.4)(vitest@5.1.1)(zod@4.6.7)
       '@playwright/test':
-        specifier: catalog:playwright
+        specifier: 1.65.1
         version: 1.65.1
       '@prisma/adapter-pg':
         specifier: catalog:prisma
