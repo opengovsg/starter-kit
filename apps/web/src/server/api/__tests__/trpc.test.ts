@@ -5,9 +5,11 @@ import { createTestContext } from '~tests/trpc'
 
 import { createTRPCRouter, protectedProcedure } from '../trpc'
 
+import { dateInput } from '~/validators/date'
+
 const testRouter = createTRPCRouter({
   echoDate: protectedProcedure
-    .input(z.object({ at: z.coerce.date() }))
+    .input(z.object({ at: dateInput }))
     .mutation(({ input }) => ({
       iso: input.at.toISOString(),
       isDate: input.at instanceof Date,
@@ -57,7 +59,7 @@ describe('tRPC wire format (no transformer)', () => {
     })
   })
 
-  it('coerces an ISO string input back into a Date on the server', async () => {
+  it('parses an ISO string input back into a Date on the server', async () => {
     const { json, status } = await post('echoDate', {
       at: '2026-11-18T03:00:00.000Z',
     })

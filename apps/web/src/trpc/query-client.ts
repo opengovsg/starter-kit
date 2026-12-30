@@ -44,6 +44,10 @@ export const createQueryClient = () =>
   new QueryClient({
     defaultOptions: {
       dehydrate: {
+        // Prefetched data skips HTTP, so without this a Date would hydrate as a
+        // Date while its type, and every refetch, says string.
+        // oxlint-disable-next-line unicorn/prefer-structured-clone, typescript/no-unsafe-return -- structuredClone keeps Dates; React Query types this as any.
+        serializeData: (data) => JSON.parse(JSON.stringify(data)),
         shouldDehydrateQuery: (query) =>
           defaultShouldDehydrateQuery(query) ||
           query.state.status === 'pending',
