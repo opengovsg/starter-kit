@@ -1,7 +1,12 @@
 'use client'
 
 import { QueryClientProvider } from '@tanstack/react-query'
-import { createTRPCClient, httpLink, loggerLink } from '@trpc/client'
+import {
+  createTRPCClient,
+  httpLink,
+  loggerLink,
+  routerType,
+} from '@trpc/client'
 import { createTRPCContext } from '@trpc/tanstack-react-query'
 import superjson from 'superjson'
 
@@ -29,7 +34,8 @@ const getQueryClient = () => {
 }
 
 const createBrowserTrpcClient = () =>
-  createTRPCClient<AppRouter>({
+  createTRPCClient({
+    router: routerType<AppRouter>(),
     links: [
       loggerLink({
         enabled: (op) =>
