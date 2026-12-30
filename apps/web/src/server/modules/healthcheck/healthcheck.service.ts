@@ -16,10 +16,7 @@ const withinTimeout = async <T>(work: Promise<T>): Promise<'down' | 'up'> => {
 
   try {
     return await Promise.race([
-      work.then(
-        () => 'up' as const,
-        () => 'down' as const
-      ),
+      work.then(() => 'up' as const).catch(() => 'down' as const),
       delay(PROBE_MS, 'down' as const, { signal: controller.signal }).catch(
         () => 'down' as const
       ),
