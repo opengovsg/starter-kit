@@ -1,3 +1,4 @@
+/* oxlint-disable react-doctor/only-export-components -- HydrateClient is a stateless server component, so there is no client state for Fast Refresh to preserve. */
 import { cache } from 'react'
 
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query'

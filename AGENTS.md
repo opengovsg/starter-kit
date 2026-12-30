@@ -9,7 +9,6 @@ When working on UI components or stories in this repo, use the **acme-web-storyb
 - **Do not guess component APIs.** Before using any prop on `@acme/ui`, `@opengovsg/oui`, or app components, call `docs-list` and `docs-show` (or related docs tools) and only use documented props and patterns shown in examples.
 - Use `get-storybook-story-instructions` when creating or updating CSF stories so conventions match Storybook 11 and this project.
 - Use `stories-find-by-component`, `stories-preview`, and `stories-changed` when locating or validating stories during UI work.
-- After story or component changes, run `test-run` when the Storybook dev server is up to exercise Vitest-powered story tests.
 - Exclude human-only or anti-pattern stories from the agent manifest with the `!manifest` tag (see [Storybook manifests](https://storybook.js.org/docs/ai/manifests)).
 
 ### Documentation habits

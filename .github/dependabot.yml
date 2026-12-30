@@ -27,11 +27,6 @@ updates:
         patterns:
           - 'prisma'
           - '@prisma/*'
-      next:
-        applies-to: version-updates
-        patterns:
-          - '@next/*'
-          - 'next'
       react:
         applies-to: version-updates
         patterns:
@@ -49,7 +44,6 @@ updates:
         patterns:
           - '@storybook/*'
           - 'storybook'
-          - 'storybook-addon-vite-mock'
           - 'eslint-plugin-storybook'
       tailwindcss:
         applies-to: version-updates
@@ -75,11 +69,6 @@ updates:
         patterns:
           - 'vitest'
           - '@vitest/*'
-      playwright:
-        applies-to: version-updates
-        patterns:
-          - 'playwright'
-          - '@playwright/*'
       t3-env:
         applies-to: version-updates
         patterns:
