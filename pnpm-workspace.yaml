@@ -20,7 +20,7 @@ catalog:
   dotenv-cli: ^11.0.0
   oxfmt: ^0.75.0
   prisma-extension-kysely: ^4.0.0
-  prisma-kysely: ^3.1.0
+  prisma-kysely: ^3.2.2
   react-aria-components: 1.16.0
   react-hook-form: ^7.69.0
   sherif: ^1.13.0

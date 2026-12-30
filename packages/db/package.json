@@ -50,7 +50,7 @@
     "@prisma/adapter-pg": "catalog:prisma",
     "@prisma/client": "catalog:prisma",
     "@t3-oss/env-core": "catalog:t3-env",
-    "kysely": "^0.29.9",
+    "kysely": "^0.29.10",
     "prisma-extension-kysely": "catalog:",
     "zod": "catalog:"
   },
