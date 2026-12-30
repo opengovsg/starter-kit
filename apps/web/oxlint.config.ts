@@ -151,6 +151,10 @@ const config = defineAcmeConfig({
       },
     },
     {
+      files: ['src/**'],
+      rules: { 'acme/no-zod-date': 'error' },
+    },
+    {
       files: ['src/server/api/root.ts', 'src/server/api/routers/auth/**'],
       rules: {
         'no-restricted-imports': ['error', restrictProcessEnvImport],

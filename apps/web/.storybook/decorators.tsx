@@ -6,7 +6,6 @@ import {
 } from '@tanstack/react-query'
 import { createTRPCClient, httpLink, loggerLink } from '@trpc/client'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
-import { deserialize, serialize } from 'superjson'
 
 import type { AppRouter } from '~/server/api/root'
 import { TRPCProvider } from '~/trpc/react'
@@ -26,7 +25,6 @@ const createStorybookTrpcClient = (baseUrl: string) =>
 
           return headers
         },
-        transformer: { deserialize, serialize },
         url: `${baseUrl}/api/trpc`,
       }),
     ],
@@ -48,14 +46,10 @@ export const AppDecorator: Decorator = (Story, context) => {
   const queryClient = new QueryClient({
     defaultOptions: {
       dehydrate: {
-        serializeData: serialize,
         shouldDehydrateQuery: (query) =>
           defaultShouldDehydrateQuery(query) ||
           query.state.status === 'pending',
         shouldRedactErrors: () => false,
-      },
-      hydrate: {
-        deserializeData: deserialize,
       },
       queries: {
         refetchOnWindowFocus: false,

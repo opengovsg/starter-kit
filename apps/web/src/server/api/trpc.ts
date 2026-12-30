@@ -9,7 +9,6 @@
 import { initTRPC, TRPCError } from '@trpc/server'
 import { getHTTPStatusCodeFromError } from '@trpc/server/http'
 import { RateLimiterRes } from 'rate-limiter-flexible'
-import { deserialize, serialize } from 'superjson'
 import { z } from 'zod'
 
 import {
@@ -25,7 +24,6 @@ import {
   summarizeZodError,
   truncate,
 } from '../utils/zod-error'
-import { deserializeInput } from './deserialize-input'
 import { tracingMiddleware } from './tracing'
 
 import { env } from '~/env'
@@ -80,9 +78,9 @@ interface Meta {
 /**
  * 2. INITIALIZATION
  *
- * This is where the tRPC API is initialized, connecting the context and transformer. We also parse
- * ZodErrors so that you get typesafety on the frontend if your procedure fails due to validation
- * errors on the backend.
+ * This is where the tRPC API is initialized, connecting the context. We also parse ZodErrors so
+ * that you get typesafety on the frontend if your procedure fails due to validation errors on the
+ * backend.
  */
 const t = initTRPC
   .context<typeof createTRPCContext>()
@@ -117,16 +115,6 @@ const t = initTRPC
           zodError: zodError ? flattenZodError(zodError) : null,
         },
       }
-    },
-    transformer: {
-      input: {
-        deserialize: deserializeInput,
-        serialize,
-      },
-      output: {
-        deserialize,
-        serialize,
-      },
     },
   })
 

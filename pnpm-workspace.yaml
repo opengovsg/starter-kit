@@ -6,7 +6,7 @@ packages:
 catalog:
   '@axe-core/playwright': ^4.14.0
   '@hookform/resolvers': ^5.2.2
-  '@opengovsg/logging': ^0.5.1
+  '@opengovsg/logging': ^0.6.0
   '@opengovsg/validators': ^1.4.1
   '@types/node': ^26.0.0
   'oxlint': ^1.98.0
@@ -34,8 +34,8 @@ catalogs:
     '@next/env': 16.5.3
     next: 16.5.3
   oui:
-    '@opengovsg/oui': 0.0.52
-    '@opengovsg/oui-theme': 0.0.52
+    '@opengovsg/oui': 0.0.63
+    '@opengovsg/oui-theme': 0.0.63
   playwright:
     '@playwright/test': 1.65.1
     playwright: 1.65.1

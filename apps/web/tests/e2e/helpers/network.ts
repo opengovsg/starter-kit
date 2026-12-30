@@ -9,11 +9,9 @@ export const mockTrpcFailure = async (
     await route.fulfill({
       body: JSON.stringify({
         error: {
-          json: {
-            code: -32_603,
-            data: { code: 'INTERNAL_SERVER_ERROR', httpStatus: 500 },
-            message,
-          },
+          code: -32_603,
+          data: { code: 'INTERNAL_SERVER_ERROR', httpStatus: 500 },
+          message,
         },
       }),
       contentType: 'application/json',
