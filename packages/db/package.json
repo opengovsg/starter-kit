@@ -51,7 +51,6 @@
     "@prisma/client": "catalog:prisma",
     "@t3-oss/env-core": "catalog:t3-env",
     "kysely": "^0.29.9",
-    "pg": "^8.16.3",
     "prisma-extension-kysely": "catalog:",
     "zod": "catalog:"
   },

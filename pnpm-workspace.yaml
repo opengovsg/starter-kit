@@ -31,14 +31,12 @@ catalog:
 
 catalogs:
   next:
-    '@next/env': 16.5.3
     next: 16.5.3
   oui:
     '@opengovsg/oui': 0.0.52
     '@opengovsg/oui-theme': 0.0.52
   playwright:
     '@playwright/test': 1.65.1
-    playwright: 1.65.1
   prisma:
     '@prisma/adapter-pg': 7.10.1
     '@prisma/client': 7.10.1
@@ -55,11 +53,9 @@ catalogs:
     '@storybook/addon-a11y': ^11.0.5
     '@storybook/addon-docs': ^11.0.5
     '@storybook/addon-mcp': ^11.0.5
-    '@storybook/addon-vitest': ^11.0.5
     '@storybook/nextjs-vite': ^11.0.5
     eslint-plugin-storybook: ^11.0.5
     storybook: ^11.0.5
-    storybook-addon-vite-mock: ^2.2.0
   t3-env:
     '@t3-oss/env-core': ^0.13.10
     '@t3-oss/env-nextjs': ^0.13.10
@@ -72,8 +68,6 @@ catalogs:
     '@trpc/server': ^11.29.11
     '@trpc/tanstack-react-query': ^11.29.11
   vitest:
-    '@vitest/browser': ^5.1.1
-    '@vitest/browser-playwright': ^5.1.1
     '@vitest/coverage-v8': ^5.1.1
     vitest: ^5.1.1
 

@@ -29,7 +29,6 @@
     "sherif": "catalog:",
     "tsrs": "catalog:",
     "turbo": "^2.11.11",
-    "typescript": "catalog:",
     "ultracite": "catalog:",
     "vitest": "catalog:vitest"
   },
