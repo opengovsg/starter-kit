@@ -64,11 +64,13 @@ describe('user.service', () => {
       const { logger, accountCreated } = makeAuditLoggerStub()
 
       const user = await loginUserByEmail(email, logger)
+
       expect(accountCreated).toHaveBeenCalledOnce()
       expect(accountCreated).toHaveBeenCalledWith({ targetUserId: user.id })
 
       // A returning login must not re-emit the signup event.
       await loginUserByEmail(email, logger)
+
       expect(accountCreated).toHaveBeenCalledOnce()
     })
 
@@ -215,6 +217,7 @@ describe('user.service', () => {
       // All users should have unique IDs
       const userIds = users.map((u) => u.id)
       const uniqueIds = new Set(userIds)
+
       expect(uniqueIds.size).toBe(emails.length)
 
       expect(users.map((user) => user.email)).toStrictEqual(emails)

@@ -1,15 +1,11 @@
 import type { Preview } from '@storybook/nextjs-vite'
-import { initialize, mswLoader } from 'msw-storybook-addon'
+import { mswLoader } from 'msw-storybook-addon/csf3'
+import { setupWorker } from 'msw/browser'
 
 import { viewport } from '@acme/storybook-config'
 
 import { ibmPlexMono, inter } from '~/lib/fonts'
 import '../src/app/globals.css'
-
-// Initialize MSW
-initialize({
-  onUnhandledRequest: 'bypass',
-})
 
 const preview: Preview = {
   decorators: [
@@ -26,7 +22,14 @@ const preview: Preview = {
       return Story()
     },
   ],
-  loaders: [mswLoader],
+  loaders: [
+    mswLoader(async () => {
+      const worker = setupWorker()
+      await worker.start({ onUnhandledRequest: 'bypass' })
+
+      return worker
+    }),
+  ],
   parameters: {
     chromatic: {
       prefersReducedMotion: 'reduce',

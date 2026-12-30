@@ -4,21 +4,21 @@ packages:
   - tooling/*
 
 catalog:
-  '@axe-core/playwright': ^4.14.0
+  '@axe-core/playwright': ^4.14.1
   '@hookform/resolvers': ^5.2.2
   '@opengovsg/logging': ^0.5.1
   '@opengovsg/validators': ^1.4.1
   '@types/node': ^26.0.0
-  'oxlint': ^1.98.0
-  '@oxlint/plugins': ^1.98.0
-  'oxlint-tailwindcss': ^1.17.1
+  'oxlint': ^1.100.0
+  '@oxlint/plugins': ^1.100.0
+  'oxlint-tailwindcss': ^1.18.0
   'oxlint-plugin-react-doctor': ^0.9.23
   '@e18e/eslint-plugin': ^0.8.1
-  'eslint-plugin-playwright': ^2.12.2
+  'eslint-plugin-playwright': ^2.12.3
   'eslint-plugin-regexp': ^3.3.3
   dd-trace: ^6.21.0
-  dotenv-cli: ^11.0.0
-  oxfmt: ^0.75.0
+  dotenv-cli: ^11.1.0
+  oxfmt: ^0.85.0
   prisma-extension-kysely: ^4.0.0
   prisma-kysely: ^3.2.2
   react-aria-components: 1.16.0
@@ -26,7 +26,7 @@ catalog:
   sherif: ^1.13.0
   tsrs: 7.1.0
   typescript: ^7.1.2
-  ultracite: ^8.3.1
+  ultracite: ^8.4.2
   zod: ^4.6.7
 
 catalogs:
@@ -38,7 +38,7 @@ catalogs:
     '@prisma/client': 7.10.1
     prisma: 7.9.1
   react:
-    '@types/react': ^19.3.3
+    '@types/react': ^19.3.4
     '@types/react-dom': ^19.3.0
     react: ^19.3.1
     react-dom: ^19.3.1
@@ -46,15 +46,15 @@ catalogs:
     '@tanstack/react-query': ^5.108.7
     '@tanstack/react-query-devtools': ^5.108.7
   storybook:
-    '@storybook/addon-a11y': ^11.0.5
-    '@storybook/addon-docs': ^11.0.5
-    '@storybook/addon-mcp': ^11.0.5
-    '@storybook/nextjs-vite': ^11.0.5
-    eslint-plugin-storybook: ^11.0.5
-    storybook: ^11.0.5
+    '@storybook/addon-a11y': ^11.1.2
+    '@storybook/addon-docs': ^11.1.2
+    '@storybook/addon-mcp': ^11.1.2
+    '@storybook/nextjs-vite': ^11.1.2
+    eslint-plugin-storybook: ^11.1.2
+    storybook: ^11.1.2
   t3-env:
-    '@t3-oss/env-core': ^0.13.10
-    '@t3-oss/env-nextjs': ^0.13.10
+    '@t3-oss/env-core': ^0.13.11
+    '@t3-oss/env-nextjs': ^0.13.11
   tailwindcss4:
     '@tailwindcss/postcss': ^4.3.4
     '@tailwindcss/vite': ^4.3.4
@@ -64,8 +64,8 @@ catalogs:
     '@trpc/server': ^11.29.11
     '@trpc/tanstack-react-query': ^11.29.11
   vitest:
-    '@vitest/coverage-v8': ^5.1.1
-    vitest: ^5.1.1
+    '@vitest/coverage-v8': ^5.1.2
+    vitest: ^5.1.2
 
 linkWorkspacePackages: true
 
