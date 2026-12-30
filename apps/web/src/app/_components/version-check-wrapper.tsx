@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 
 import { Banner } from '@opengovsg/oui/banner'
 import { Button } from '@opengovsg/oui/button'
@@ -41,35 +41,49 @@ const VersionModal = (props: ModalProps) => (
   </Modal>
 )
 
+// Module-level so the flag survives remounts, e.g. when navigating between the
+// public and authed layouts.
+let requireUpdate = false
+
+const subscribe = (onChange: () => void) => {
+  const handleRequireUpdateEvent = () => {
+    requireUpdate = true
+    onChange()
+  }
+
+  window.addEventListener(REQUIRE_UPDATE_EVENT, handleRequireUpdateEvent)
+
+  return () => {
+    window.removeEventListener(REQUIRE_UPDATE_EVENT, handleRequireUpdateEvent)
+  }
+}
+
 /**
  * Contains the version check banner and modal that will be shown when the
  * client receives a `REQUIRE_UPDATE_EVENT` event.
  */
 export const VersionCheckWrapper = () => {
-  const [requireUpdate, setRequireUpdate] = useState(false)
-  const [isOpen, setIsOpen] = useState(false)
+  const needsUpdate = useSyncExternalStore(
+    subscribe,
+    () => requireUpdate,
+    () => false
+  )
 
-  useEffect(() => {
-    const handleRequireUpdateEvent = () => {
-      setRequireUpdate(true)
-      setIsOpen(true)
-    }
-
-    window.addEventListener(REQUIRE_UPDATE_EVENT, handleRequireUpdateEvent)
-
-    return () => {
-      window.removeEventListener(REQUIRE_UPDATE_EVENT, handleRequireUpdateEvent)
-    }
-  }, [])
+  const [isDismissed, setIsDismissed] = useState(false)
 
   return (
     <>
-      {requireUpdate && (
+      {needsUpdate && (
         <Banner variant="warning">
           An update is available. Please refresh the page.
         </Banner>
       )}
-      <VersionModal isOpen={isOpen} onOpenChange={setIsOpen} />
+      <VersionModal
+        isOpen={needsUpdate && !isDismissed}
+        onOpenChange={(isOpen) => {
+          setIsDismissed(!isOpen)
+        }}
+      />
     </>
   )
 }

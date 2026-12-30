@@ -7,22 +7,26 @@
       "types": "./dist/src/index.d.ts",
       "default": "./src/index.ts"
     },
+    "./config": {
+      "types": "./dist/src/config.d.ts",
+      "default": "./src/config.ts"
+    },
     "./testing": {
       "types": "./dist/src/testing.d.ts",
       "default": "./src/testing.ts"
     }
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsrs --fast",
     "clean": "git clean -xdf .cache .turbo dist node_modules",
-    "dev": "tsc",
+    "dev": "tsrs --fast",
     "format": "oxfmt --ignore-path ../../.gitignore .",
     "lint": "oxlint .",
-    "typecheck": "tsc --noEmit --emitDeclarationOnly false"
+    "typecheck": "tsrs --noEmit --emitDeclarationOnly false --fast"
   },
   "dependencies": {
     "@t3-oss/env-core": "catalog:t3-env",
-    "ioredis": "^5.8.2",
+    "ioredis": "^6.2.0",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -31,7 +35,7 @@
     "@types/node": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
-    "oxlint-tsgolint": "catalog:",
+    "tsrs": "catalog:",
     "typescript": "catalog:"
   }
 }

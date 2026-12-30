@@ -27,8 +27,14 @@ export const sendMail = async (params: {
     return
   }
 
-  console.warn(
-    '!!!! This should not be seen on prod !!!! POSTMAN_API_KEY missing. Logging the following mail:',
-    params
-  )
+  // Mails carry OTPs, so only print them where nobody else reads the logs:
+  // `next dev`, or an environment explicitly marked as a test one (e2e runs
+  // `next start`, which is a production build). Anywhere else, fail loudly.
+  if (env.NODE_ENV !== 'development' && env.NEXT_PUBLIC_APP_ENV !== 'test') {
+    throw new Error(
+      'POSTMAN_API_KEY is not set. Set it to send mail; mail is only logged in development or when NEXT_PUBLIC_APP_ENV is test.'
+    )
+  }
+
+  console.warn('POSTMAN_API_KEY missing. Logging the following mail:', params)
 }

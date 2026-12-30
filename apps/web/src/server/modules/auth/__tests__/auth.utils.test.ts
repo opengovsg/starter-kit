@@ -4,6 +4,7 @@ import {
   createAuthToken,
   createVfnIdentifier,
   createVfnPrefix,
+  createVfnToken,
   isValidToken,
 } from '../auth.utils'
 
@@ -90,29 +91,23 @@ describe('auth.utils', () => {
     it('should generate tokens of sufficient entropy', () => {
       const N = 50
 
-      const tokens = Array.from({ length: N }).map(
-        () =>
-          createAuthToken({
-            codeChallenge: testCodeChallenge,
-            email: testEmail,
-          }).token
-      )
+      const tokens = Array.from({ length: N }, () => createVfnToken())
 
       expect(new Set(tokens).size).toBe(N)
     })
 
-    it('should generate different tokens for the same email and codeChallenge on multiple calls', () => {
-      const result1 = createAuthToken({
+    it('should generate different tokens for the same email and codeChallenge on multiple calls', async () => {
+      const result1 = await createAuthToken({
         codeChallenge: testCodeChallenge,
         email: testEmail,
       })
 
-      const result2 = createAuthToken({
+      const result2 = await createAuthToken({
         codeChallenge: testCodeChallenge,
         email: testEmail,
       })
 
-      const result3 = createAuthToken({
+      const result3 = await createAuthToken({
         codeChallenge: testCodeChallenge,
         email: testEmail,
       })
@@ -122,16 +117,16 @@ describe('auth.utils', () => {
       expect(result1.hashedToken).not.toBe(result2.hashedToken)
     })
 
-    it('should generate different hashed tokens for different emails with same codeChallenge', () => {
+    it('should generate different hashed tokens for different emails with same codeChallenge', async () => {
       const email1 = 'user1@example.com'
       const email2 = 'user2@example.com'
 
-      const result1 = createAuthToken({
+      const result1 = await createAuthToken({
         codeChallenge: testCodeChallenge,
         email: email1,
       })
 
-      const result2 = createAuthToken({
+      const result2 = await createAuthToken({
         codeChallenge: testCodeChallenge,
         email: email2,
       })
@@ -140,16 +135,16 @@ describe('auth.utils', () => {
       expect(result1.hashedToken).not.toBe(result2.hashedToken)
     })
 
-    it('should generate different hashed tokens for different code challenges with same email', () => {
+    it('should generate different hashed tokens for different code challenges with same email', async () => {
       const codeChallenge1 = 'codeChallenge-1'
       const codeChallenge2 = 'codeChallenge-2'
 
-      const result1 = createAuthToken({
+      const result1 = await createAuthToken({
         codeChallenge: codeChallenge1,
         email: testEmail,
       })
 
-      const result2 = createAuthToken({
+      const result2 = await createAuthToken({
         codeChallenge: codeChallenge2,
         email: testEmail,
       })
@@ -160,14 +155,7 @@ describe('auth.utils', () => {
 
     it('should not include ambiguous characters in token', () => {
       // Generate multiple tokens to ensure consistency
-      const tokens = Array.from(
-        { length: 50 },
-        () =>
-          createAuthToken({
-            codeChallenge: testCodeChallenge,
-            email: testEmail,
-          }).token
-      )
+      const tokens = Array.from({ length: 50 }, () => createVfnToken())
 
       const combinedString = tokens.join('')
 
@@ -182,13 +170,13 @@ describe('auth.utils', () => {
     const testEmail = 'test@example.com'
     const testCodeChallenge = 'test-codeChallenge-123'
 
-    it('should return true for a valid token and hash combination', () => {
-      const { token, hashedToken } = createAuthToken({
+    it('should return true for a valid token and hash combination', async () => {
+      const { token, hashedToken } = await createAuthToken({
         codeChallenge: testCodeChallenge,
         email: testEmail,
       })
 
-      const isValid = isValidToken({
+      const isValid = await isValidToken({
         codeChallenge: testCodeChallenge,
         email: testEmail,
         hash: hashedToken,
@@ -198,18 +186,18 @@ describe('auth.utils', () => {
       expect(isValid).toBeTruthy()
     })
 
-    it('should return false for an invalid token', () => {
-      const { hashedToken } = createAuthToken({
+    it('should return false for an invalid token', async () => {
+      const { hashedToken } = await createAuthToken({
         codeChallenge: testCodeChallenge,
         email: testEmail,
       })
 
-      const { token: invalidToken } = createAuthToken({
+      const { token: invalidToken } = await createAuthToken({
         codeChallenge: testCodeChallenge,
         email: testEmail,
       })
 
-      const isValid = isValidToken({
+      const isValid = await isValidToken({
         codeChallenge: testCodeChallenge,
         email: testEmail,
         hash: hashedToken,
@@ -219,15 +207,15 @@ describe('auth.utils', () => {
       expect(isValid).toBeFalsy()
     })
 
-    it('should return false for a different email', () => {
-      const { token, hashedToken } = createAuthToken({
+    it('should return false for a different email', async () => {
+      const { token, hashedToken } = await createAuthToken({
         codeChallenge: testCodeChallenge,
         email: testEmail,
       })
 
       const differentEmail = 'different@example.com'
 
-      const isValid = isValidToken({
+      const isValid = await isValidToken({
         codeChallenge: testCodeChallenge,
         email: differentEmail,
         hash: hashedToken,
@@ -237,15 +225,15 @@ describe('auth.utils', () => {
       expect(isValid).toBeFalsy()
     })
 
-    it('should return false for a different codeChallenge', () => {
-      const { token, hashedToken } = createAuthToken({
+    it('should return false for a different codeChallenge', async () => {
+      const { token, hashedToken } = await createAuthToken({
         codeChallenge: testCodeChallenge,
         email: testEmail,
       })
 
       const differentCodeChallenge = 'different-codeChallenge'
 
-      const isValid = isValidToken({
+      const isValid = await isValidToken({
         codeChallenge: differentCodeChallenge,
         email: testEmail,
         hash: hashedToken,
@@ -255,15 +243,15 @@ describe('auth.utils', () => {
       expect(isValid).toBeFalsy()
     })
 
-    it('should return false for a tampered hash', () => {
-      const { token, hashedToken } = createAuthToken({
+    it('should return false for a tampered hash', async () => {
+      const { token, hashedToken } = await createAuthToken({
         codeChallenge: testCodeChallenge,
         email: testEmail,
       })
 
       const tamperedHash = `${hashedToken.slice(0, -1)}X`
 
-      const isValid = isValidToken({
+      const isValid = await isValidToken({
         codeChallenge: testCodeChallenge,
         email: testEmail,
         hash: tamperedHash,
@@ -273,27 +261,27 @@ describe('auth.utils', () => {
       expect(isValid).toBeFalsy()
     })
 
-    it('should handle multiple validation attempts consistently', () => {
-      const { token, hashedToken } = createAuthToken({
+    it('should handle multiple validation attempts consistently', async () => {
+      const { token, hashedToken } = await createAuthToken({
         codeChallenge: testCodeChallenge,
         email: testEmail,
       })
 
-      const result1 = isValidToken({
-        codeChallenge: testCodeChallenge,
-        email: testEmail,
-        hash: hashedToken,
-        token,
-      })
-
-      const result2 = isValidToken({
+      const result1 = await isValidToken({
         codeChallenge: testCodeChallenge,
         email: testEmail,
         hash: hashedToken,
         token,
       })
 
-      const result3 = isValidToken({
+      const result2 = await isValidToken({
+        codeChallenge: testCodeChallenge,
+        email: testEmail,
+        hash: hashedToken,
+        token,
+      })
+
+      const result3 = await isValidToken({
         codeChallenge: testCodeChallenge,
         email: testEmail,
         hash: hashedToken,
@@ -305,15 +293,15 @@ describe('auth.utils', () => {
       expect(result3).toBeTruthy()
     })
 
-    it('should validate tokens with special characters in email', () => {
+    it('should validate tokens with special characters in email', async () => {
       const specialEmail = 'user+tag@example.com'
 
-      const { token, hashedToken } = createAuthToken({
+      const { token, hashedToken } = await createAuthToken({
         codeChallenge: testCodeChallenge,
         email: specialEmail,
       })
 
-      const isValid = isValidToken({
+      const isValid = await isValidToken({
         codeChallenge: testCodeChallenge,
         email: specialEmail,
         hash: hashedToken,
@@ -325,15 +313,18 @@ describe('auth.utils', () => {
   })
 
   describe('Integration: Full token lifecycle', () => {
-    it('should create, hash, and validate a token successfully', () => {
+    it('should create, hash, and validate a token successfully', async () => {
       const email = 'user@example.com'
       const codeChallenge = 'session-codeChallenge-123'
 
       // Create token
-      const { token, hashedToken } = createAuthToken({ codeChallenge, email })
+      const { token, hashedToken } = await createAuthToken({
+        codeChallenge,
+        email,
+      })
 
       // Validate token
-      const isValid = isValidToken({
+      const isValid = await isValidToken({
         codeChallenge,
         email,
         hash: hashedToken,
@@ -344,32 +335,37 @@ describe('auth.utils', () => {
       expect(isValid).toBeTruthy()
     })
 
-    it('should create unique tokens for multiple users with different codeChallenges', () => {
+    it('should create unique tokens for multiple users with different codeChallenges', async () => {
       const users = [
         { codeChallenge: 'codeChallenge-1', email: 'user1@example.com' },
         { codeChallenge: 'codeChallenge-2', email: 'user2@example.com' },
         { codeChallenge: 'codeChallenge-3', email: 'user3@example.com' },
       ]
 
-      const tokens = users.map(({ email, codeChallenge }) => {
-        const { token, hashedToken } = createAuthToken({
-          codeChallenge,
-          email,
-        })
-
-        return { codeChallenge, email, hashedToken, token }
-      })
-
-      expect(
-        tokens.map(({ email, codeChallenge, token, hashedToken }) =>
-          isValidToken({
+      const tokens = await Promise.all(
+        users.map(async ({ email, codeChallenge }) => {
+          const { token, hashedToken } = await createAuthToken({
             codeChallenge,
             email,
-            hash: hashedToken,
-            token,
           })
+
+          return { codeChallenge, email, hashedToken, token }
+        })
+      )
+
+      await expect(
+        Promise.all(
+          tokens.map(
+            async ({ email, codeChallenge, token, hashedToken }) =>
+              await isValidToken({
+                codeChallenge,
+                email,
+                hash: hashedToken,
+                token,
+              })
+          )
         )
-      ).toStrictEqual(tokens.map(() => true))
+      ).resolves.toStrictEqual(tokens.map(() => true))
 
       // Verify tokens are unique
       const tokenStrings = tokens.map((t) => t.token)
@@ -377,25 +373,25 @@ describe('auth.utils', () => {
       expect(uniqueTokens.size).toBe(tokens.length)
     })
 
-    it('should not allow cross-session token validation', () => {
+    it('should not allow cross-session token validation', async () => {
       const email = 'user@example.com'
       const codeChallenge1 = 'session-1'
       const codeChallenge2 = 'session-2'
 
       // Create token for session 1
-      const { token: token1, hashedToken: hash1 } = createAuthToken({
+      const { token: token1, hashedToken: hash1 } = await createAuthToken({
         codeChallenge: codeChallenge1,
         email,
       })
 
       // Create token for session 2
-      const { token: token2, hashedToken: hash2 } = createAuthToken({
+      const { token: token2, hashedToken: hash2 } = await createAuthToken({
         codeChallenge: codeChallenge2,
         email,
       })
 
       // Token from session 1 should not validate with codeChallenge from session 2
-      const crossValidation1 = isValidToken({
+      const crossValidation1 = await isValidToken({
         codeChallenge: codeChallenge2,
         email,
         hash: hash1,
@@ -405,7 +401,7 @@ describe('auth.utils', () => {
       expect(crossValidation1).toBeFalsy()
 
       // Token from session 2 should not validate with codeChallenge from session 1
-      const crossValidation2 = isValidToken({
+      const crossValidation2 = await isValidToken({
         codeChallenge: codeChallenge1,
         email,
         hash: hash2,
@@ -415,22 +411,22 @@ describe('auth.utils', () => {
       expect(crossValidation2).toBeFalsy()
 
       // But each token should still work with its own codeChallenge
-      expect(
+      await expect(
         isValidToken({
           codeChallenge: codeChallenge1,
           email,
           hash: hash1,
           token: token1,
         })
-      ).toBeTruthy()
-      expect(
+      ).resolves.toBeTruthy()
+      await expect(
         isValidToken({
           codeChallenge: codeChallenge2,
           email,
           hash: hash2,
           token: token2,
         })
-      ).toBeTruthy()
+      ).resolves.toBeTruthy()
     })
   })
 })

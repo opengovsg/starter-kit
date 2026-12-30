@@ -71,13 +71,18 @@ const isNullish = (node: ESTree.Node): boolean =>
 const isRawUserStar = (text: string | null) =>
   text !== null && text.includes('"User"') && RAW_STAR.test(text)
 
+const isObjectProperty = (
+  property: ESTree.ObjectPropertyKind
+): property is ESTree.ObjectProperty =>
+  property.type === 'Property' && !property.method && property.kind === 'init'
+
 const findSelect = (object: ESTree.ObjectExpression) => {
   let select: ESTree.ObjectProperty | null = null
 
   for (const property of object.properties) {
     if (property.type === 'SpreadElement') {
       select = null
-    } else if (getName(property) === 'select') {
+    } else if (isObjectProperty(property) && getName(property) === 'select') {
       select = property
     }
   }

@@ -7,15 +7,15 @@ catalog:
   '@axe-core/playwright': ^4.14.0
   '@hookform/resolvers': ^5.2.2
   '@opengovsg/logging': ^0.6.0
-  '@types/node': ^24.10.4
-  'oxlint': ^1.90.0
-  '@oxlint/plugins': ^1.90.0
+  '@opengovsg/validators': ^1.4.1
+  '@types/node': ^26.0.0
+  'oxlint': ^1.98.0
+  '@oxlint/plugins': ^1.98.0
   'oxlint-tailwindcss': ^1.17.1
   'oxlint-plugin-react-doctor': ^0.9.23
   '@e18e/eslint-plugin': ^0.8.1
   'eslint-plugin-playwright': ^2.12.2
   'eslint-plugin-regexp': ^3.3.3
-  'oxlint-tsgolint': ^7.0.2005
   dd-trace: ^6.21.0
   dotenv-cli: ^11.0.0
   oxfmt: ^0.75.0
@@ -24,14 +24,15 @@ catalog:
   react-aria-components: 1.16.0
   react-hook-form: ^7.69.0
   sherif: ^1.13.0
-  typescript: ^7.0.2
+  tsrs: 7.1.0
+  typescript: ^7.1.2
   ultracite: ^8.3.1
   zod: ^4.6.7
 
 catalogs:
   next:
-    '@next/env': 16.4.6
-    next: 16.4.6
+    '@next/env': 16.5.3
+    next: 16.5.3
   oui:
     '@opengovsg/oui': 0.0.63
     '@opengovsg/oui-theme': 0.0.63
@@ -43,25 +44,25 @@ catalogs:
     '@prisma/client': 7.10.1
     prisma: 7.9.1
   react:
-    '@types/react': ^19.3.2
+    '@types/react': ^19.3.3
     '@types/react-dom': ^19.3.0
     react: ^19.3.1
     react-dom: ^19.3.1
   react-query5:
-    '@tanstack/react-query': ^5.108.0
-    '@tanstack/react-query-devtools': ^5.107.1
-  storybook10:
-    '@storybook/addon-a11y': ^10.6.7
-    '@storybook/addon-docs': ^10.6.7
-    '@storybook/addon-mcp': ^10.6.7
-    '@storybook/addon-vitest': ^10.6.7
-    '@storybook/nextjs-vite': ^10.6.7
-    eslint-plugin-storybook: ^10.6.7
-    storybook: ^10.6.7
-    storybook-addon-vite-mock: ^1.1.6
+    '@tanstack/react-query': ^5.108.7
+    '@tanstack/react-query-devtools': ^5.108.7
+  storybook:
+    '@storybook/addon-a11y': ^11.0.5
+    '@storybook/addon-docs': ^11.0.5
+    '@storybook/addon-mcp': ^11.0.5
+    '@storybook/addon-vitest': ^11.0.5
+    '@storybook/nextjs-vite': ^11.0.5
+    eslint-plugin-storybook: ^11.0.5
+    storybook: ^11.0.5
+    storybook-addon-vite-mock: ^2.2.0
   t3-env:
-    '@t3-oss/env-core': ^0.13.8
-    '@t3-oss/env-nextjs': ^0.13.8
+    '@t3-oss/env-core': ^0.13.10
+    '@t3-oss/env-nextjs': ^0.13.10
   tailwindcss4:
     '@tailwindcss/postcss': ^4.3.4
     '@tailwindcss/vite': ^4.3.4

@@ -1,9 +1,4 @@
-import { createJiti } from 'jiti'
-
-const jiti = createJiti(import.meta.url)
-
-// Import env files to validate at build time. Use jiti so we can load .ts files in here.
-await jiti.import('./src/env')
+const { env } = await import('./src/env.ts')
 
 /** @type {import("next").NextConfig} */
 const config = {
@@ -27,6 +22,39 @@ const config = {
   ],
 
   reactCompiler: true,
+
+  poweredByHeader: false,
+
+  // Baseline security headers for every response. The CSP is set per request
+  // in src/proxy.ts because it carries a nonce.
+  headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          {
+            key: 'Permissions-Policy',
+            value:
+              'camera=(), microphone=(), geolocation=(), browsing-topics=()',
+          },
+          // Covers prefetch responses, which skip the proxy and so its CSP
+          // frame-ancestors directive.
+          { key: 'X-Frame-Options', value: 'DENY' },
+          // Production only, so `next dev` over https never pins localhost.
+          ...(env.NODE_ENV === 'production'
+            ? [
+                {
+                  key: 'Strict-Transport-Security',
+                  value: 'max-age=63072000; includeSubDomains',
+                },
+              ]
+            : []),
+        ],
+      },
+    ]
+  },
 
   /** We already do linting and typechecking as separate tasks in CI */
   typescript: { ignoreBuildErrors: true },

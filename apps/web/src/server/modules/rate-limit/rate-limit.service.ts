@@ -1,3 +1,5 @@
+import { isIP } from 'node:net'
+
 import type { RateLimiterRes } from 'rate-limiter-flexible'
 import {
   BurstyRateLimiter,
@@ -111,6 +113,33 @@ export const checkRateLimit = async ({
   return await limiter.consume(key, pointsToConsume)
 }
 
+/**
+ * One host with a routed IPv6 /64 controls 2^64 addresses, so key IPv6
+ * clients by their /64 network. IPv4 and IPv4-mapped addresses stay whole.
+ */
+const toRateLimitAddress = (ipAddress: string): string => {
+  if (isIP(ipAddress) !== 6) {
+    return ipAddress
+  }
+
+  // The URL parser gives the canonical compressed form, e.g. "2001:db8::1".
+  const canonical = new URL(`http://[${ipAddress}]`).hostname.slice(1, -1)
+
+  if (canonical.startsWith('::ffff:')) {
+    return canonical
+  }
+
+  const [head = '', tail = ''] = canonical.split('::')
+  const headGroups = head === '' ? [] : head.split(':')
+  const tailGroups = tail === '' ? [] : tail.split(':')
+
+  const zeroGroups = Array.from<string>({
+    length: 8 - headGroups.length - tailGroups.length,
+  }).fill('0')
+
+  return `${[...headGroups, ...zeroGroups, ...tailGroups].slice(0, 4).join(':')}::/64`
+}
+
 export const createRateLimitFingerprint = ({
   userId,
   ipAddress,
@@ -124,7 +153,10 @@ export const createRateLimitFingerprint = ({
     return `userId:${userId}:${path}`
   }
 
-  // Process IP address and replace colons so Redis keys stay compatible with the common
+  // Replace colons so Redis keys stay compatible with the common
   // "namespace:subkey" convention and any tooling that treats ":" as a key separator.
-  return `ip:${ipAddress?.replaceAll(':', '_') ?? 'unknown'}:${path}`
+  // ipAddress is a validated IP or null, so no client can send "unknown".
+  const address = ipAddress === null ? 'unknown' : toRateLimitAddress(ipAddress)
+
+  return `ip:${address.replaceAll(':', '_')}:${path}`
 }

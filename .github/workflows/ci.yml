@@ -69,6 +69,25 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+  # Lint workflows with arbitre (https://github.com/jdx/arbitre)
+  # and audit them for security issues with zizmor (https://docs.zizmor.sh)
+  workflow-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Run both even if one fails; the group's implicit wait fails the job afterwards
+      - parallel:
+          - uses: jdx/arbitre@e96132ce6c8d7f0053b56b652f86d8b5ae3e8ef5 # v3.1.0
+          - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+            with:
+              # Report as PR annotations instead of SARIF upload, so the job needs no security-events: write
+              advanced-security: false
+              annotations: true
+
   supply-chain:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -98,9 +117,6 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions:
-      contents: read
-      checks: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -109,26 +125,19 @@ jobs:
       - name: Setup
         uses: ./tooling/github/setup
 
-      - name: Configure Datadog Test Visibility
-        env:
-          DD_SERVICE_NAME: ${{ secrets.DD_SERVICE_NAME }}
-          DD_API_KEY: ${{ secrets.DD_API_KEY }}
-        if: env.DD_SERVICE_NAME != '' && env.DD_API_KEY != ''
-        uses: datadog/test-visibility-github-action@a54a0fcaa68eb12e11e47b5d379f3e9bd785e4a2
-        with:
-          languages: js
-          service: ${{ secrets.DD_SERVICE_NAME }}
-          api_key: ${{ secrets.DD_API_KEY }}
-          # Keep in sync with the dd-trace version in pnpm-workspace.yaml catalog
-          js-tracer-version: 6.1.0
       - name: Run tests
         run: pnpm test:ci
         env:
-          # Required to allow Datadog to trace Vitest tests
-          NODE_OPTIONS: ${{ secrets.DD_API_KEY && secrets.DD_SERVICE_NAME && format('-r {0} --import {1}', env.DD_TRACE_PACKAGE, env.DD_TRACE_ESM_IMPORT) || '' }}
-          # Tag test runs so they group with the rest of our Datadog data
-          # (DD_SERVICE is exported by the Configure step's `service` input).
+          # Datadog Test Optimization, agentless. Preload the dd-trace that the
+          # lockfile installed for @acme/web, by absolute path so every Node
+          # process under turbo resolves the same copy. Vitest is ESM-first,
+          # so it needs the --import hook as well as ci/init. Skipped when
+          # the secrets are missing (e.g. fork PRs).
+          NODE_OPTIONS: ${{ secrets.DD_API_KEY && secrets.DD_SERVICE_NAME && format('-r {0}/apps/web/node_modules/dd-trace/ci/init.js --import {0}/apps/web/node_modules/dd-trace/register.js', github.workspace) || '' }}
+          DD_API_KEY: ${{ secrets.DD_API_KEY }}
+          DD_SERVICE: ${{ secrets.DD_SERVICE_NAME }}
           DD_ENV: ci
+          DD_CIVISIBILITY_AGENTLESS_ENABLED: 'true'
 
       - name: Upload coverage to Datadog
         env:

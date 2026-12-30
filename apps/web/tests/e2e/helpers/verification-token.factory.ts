@@ -6,14 +6,13 @@ export const setKnownOtp = async (email: string) => {
   const otp = 'ABCDEFGH'
 
   const { identifier } = await db.verificationToken.findFirstOrThrow({
+    orderBy: { issuedAt: 'desc' },
     select: { identifier: true },
-    where: {
-      identifier: { startsWith: `${JSON.stringify([email]).slice(0, -1)},` },
-    },
+    where: { email },
   })
 
   await db.verificationToken.update({
-    data: { token: hashToken(otp, identifier) },
+    data: { token: await hashToken(otp, identifier) },
     where: { identifier },
   })
 

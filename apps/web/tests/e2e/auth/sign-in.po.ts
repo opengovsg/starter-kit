@@ -9,8 +9,9 @@ export class SignInPO {
     this.page = page
   }
 
-  async goto() {
-    await this.page.goto('/sign-in')
+  async goto(searchParams?: Record<string, string>) {
+    const query = new URLSearchParams(searchParams).toString()
+    await this.page.goto(query === '' ? '/sign-in' : `/sign-in?${query}`)
   }
 
   private otpInput(email: string) {
@@ -36,6 +37,11 @@ export class SignInPO {
   async submitOtp(email: string, otp: string) {
     await this.otpInput(email).fill(otp)
     await this.page.getByRole('button', { name: 'Log in' }).click()
+  }
+
+  async expectEmailValid() {
+    await expect(this.emailInput()).not.toHaveAttribute('aria-invalid', 'true')
+    await expectNoA11yViolations(this.page)
   }
 
   async expectError(message: string) {

@@ -1,11 +1,10 @@
-import type { IronSession } from 'iron-session'
 import { vi } from 'vitest'
 
 import { createBaseLogger } from '@acme/logging'
 
 import { appRouter } from '~/server/api/root'
 import { createCallerFactory } from '~/server/api/trpc'
-import type { SessionData } from '~/server/session-options'
+import type { Session } from '~/server/session'
 
 const testLogger = createBaseLogger({
   clientIp: null,
@@ -13,17 +12,17 @@ const testLogger = createBaseLogger({
   userAgent: null,
 })
 
+type SessionData = Partial<Pick<Session, 'sessionId' | 'userId'>>
+
 /**
  * Creates a mock session object for testing purposes.
- * This avoids the need to call Next.js cookies() which requires a request context.
+ * This avoids the need to call Next.js headers() which requires a request context.
  */
-const createMockSession = (
-  sessionData?: SessionData
-): IronSession<SessionData> => ({
-  ...sessionData,
-  destroy: vi.fn<() => void>(),
-  save: vi.fn<() => Promise<void>>(),
-  updateConfig: vi.fn<() => void>(),
+const createMockSession = (sessionData?: SessionData): Session => ({
+  create: vi.fn<Session['create']>().mockResolvedValue('test-session-id'),
+  destroy: vi.fn<Session['destroy']>(),
+  sessionId: sessionData?.sessionId,
+  userId: sessionData?.userId,
 })
 
 /**

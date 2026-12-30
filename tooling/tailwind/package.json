@@ -11,11 +11,11 @@
     "clean": "git clean -xdf .cache .turbo node_modules",
     "format": "oxfmt --ignore-path ../../.gitignore .",
     "lint": "oxlint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsrs --noEmit --fast"
   },
   "dependencies": {
     "@tailwindcss/postcss": "catalog:tailwindcss4",
-    "postcss": "^8.5.25",
+    "postcss": "^8.5.34",
     "tailwindcss": "catalog:tailwindcss4"
   },
   "devDependencies": {
@@ -24,7 +24,7 @@
     "@types/node": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
-    "oxlint-tsgolint": "catalog:",
+    "tsrs": "catalog:",
     "typescript": "catalog:"
   }
 }

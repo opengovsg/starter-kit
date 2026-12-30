@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from '@opengovsg/oui'
 import { Button } from '@opengovsg/oui/button'
 import { useMutation } from '@tanstack/react-query'
-import { useQueryState } from 'nuqs'
 import { Controller, useForm } from 'react-hook-form'
 
 import type { VfnStepData } from '../context'
@@ -29,19 +28,12 @@ export const EmailStep = ({ onNext }: EmailStepProps) => {
     resolver: zodResolver(emailSignInSchema.omit({ codeChallenge: true })),
   })
 
-  const [queryError, setQueryError] = useQueryState('error', {
-    defaultValue: '',
-  })
-
   const trpc = useTRPC()
 
   const loginMutation = useMutation(
     trpc.auth.email.login.mutationOptions({
       onError: (error) => {
         setError('email', { message: error.message })
-      },
-      onMutate: async () => {
-        await setQueryError('')
       },
       onSuccess: (res, req) => {
         onNext({
@@ -99,9 +91,9 @@ export const EmailStep = ({ onNext }: EmailStepProps) => {
             inputProps={{
               placeholder: 'e.g. jane@data.gov.sg',
             }}
-            errorMessage={error?.message ?? queryError}
+            errorMessage={error?.message}
             isRequired
-            isInvalid={error !== undefined || queryError !== ''}
+            isInvalid={error !== undefined}
             {...field}
             label="Log in with a .gov.sg or whitelisted email address"
           />

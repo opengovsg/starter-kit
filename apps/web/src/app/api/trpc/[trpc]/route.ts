@@ -39,11 +39,7 @@ const handler = async (req: NextRequest) => {
         resHeaders,
       }),
     endpoint: '/api/trpc',
-    onError({ error, path, ctx }) {
-      if (error.code === 'UNAUTHORIZED') {
-        ctx?.session.destroy()
-      }
-
+    onError({ error, path }) {
       // A ZodError lists every issue, so its size follows the request's.
       console.error(
         `>>> tRPC Error on '${path}'`,
@@ -57,6 +53,12 @@ const handler = async (req: NextRequest) => {
   })
 
   setCorsHeaders(response)
+
+  // Responses carry per-user data (and errors), so keep them out of shared
+  // caches. A procedure can still opt in via `ctx.resHeaders`.
+  if (!response.headers.has('Cache-Control')) {
+    response.headers.set('Cache-Control', 'no-store')
+  }
 
   if (env.NEXT_PUBLIC_APP_VERSION) {
     response.headers.set(APP_VERSION_HEADER_KEY, env.NEXT_PUBLIC_APP_VERSION)
