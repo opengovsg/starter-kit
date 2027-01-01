@@ -168,7 +168,7 @@ describe('user.service', () => {
       const user = await loginUserByEmail(email)
 
       expect(user.email).toBe(email)
-      expect(user.id).toBeTruthy()
+      expect(user.id).not.toHaveLength(0)
 
       const account = await db.account.findFirst({
         where: {

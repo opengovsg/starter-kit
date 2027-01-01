@@ -250,8 +250,8 @@ catalogs:
       specifier: ^7.1.2
       version: 7.1.2
     ultracite:
-      specifier: ^8.4.2
-      version: 8.4.2
+      specifier: ^8.4.4
+      version: 8.4.4
     zod:
       specifier: ^4.6.7
       version: 4.6.7
@@ -387,7 +387,7 @@ importers:
         version: 2.11.18
       ultracite:
         specifier: 'catalog:'
-        version: 8.4.2(eslint@10.17.0(jiti@2.7.0))(oxfmt@0.85.0)(oxlint@1.100.0)
+        version: 8.4.4(eslint@10.17.0(jiti@2.7.0))(oxfmt@0.85.0)(oxlint@1.100.0)
       vitest:
         specifier: catalog:vitest
         version: 5.1.2(@opentelemetry/api@1.9.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(msw@2.12.7(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.17)(yaml@2.9.1))
@@ -822,7 +822,7 @@ importers:
         version: 1.100.0
       ultracite:
         specifier: 'catalog:'
-        version: 8.4.2(eslint@10.17.0(jiti@2.7.0))(oxfmt@0.85.0)(oxlint@1.100.0)
+        version: 8.4.4(eslint@10.17.0(jiti@2.7.0))(oxfmt@0.85.0)(oxlint@1.100.0)
     devDependencies:
       '@acme/tsconfig':
         specifier: workspace:*
@@ -6501,8 +6501,8 @@ packages:
   ufo@1.6.4:
     resolution: {integrity: sha512-JFNbkD1Svwe0KvGi8GOeLcP4kAWQ609twvCdcHxq1oSL8svv39ZuSvajcD8B+5D0eL4+s1Is2D/O6KN3qcTeRA==}
 
-  ultracite@8.4.2:
-    resolution: {integrity: sha512-U+5+QdENURpmp+CwNA9cojYDlIdQmnlVvU8wwCtcB1uhfglJ3aC09ohrw2aVd3RmHcm5ekp+vzfJkygOG70H/w==}
+  ultracite@8.4.4:
+    resolution: {integrity: sha512-3Yw51Mg+Cw1vbIs6dvx3fzhr+Y7xmq67sZyhZD4wspHSASzGorZT/KzMvKaqTH4az0JnnJ7Ct+e3zsi1gWBQgw==}
     engines: {node: '>=22.18.0'}
     hasBin: true
     peerDependencies:
@@ -11638,7 +11638,7 @@ snapshots:
 
   ufo@1.6.4: {}
 
-  ultracite@8.4.2(eslint@10.17.0(jiti@2.7.0))(oxfmt@0.85.0)(oxlint@1.100.0):
+  ultracite@8.4.4(eslint@10.17.0(jiti@2.7.0))(oxfmt@0.85.0)(oxlint@1.100.0):
     dependencies:
       '@clack/prompts': 1.9.1
       cli-truncate: 6.2.1

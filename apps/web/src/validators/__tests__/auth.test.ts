@@ -18,7 +18,7 @@ describe('auth', () => {
         return codeChallenge.safeParse(challenge).success
       })
 
-      expect(results.every(Boolean)).toBeTruthy()
+      expect(results.every(Boolean)).toBe(true)
     })
 
     const valid = ssCreatePkceChallenge(ssCreatePkceVerifier())

@@ -3,11 +3,11 @@ import landmines from 'ultracite/oxlint/landmines'
 
 import { pluginRulesAtError } from '@acme/oxlint-config/plugin-rules.ts'
 
-const landminesTestingJsPlugins = landmines.jsPlugins.filter(
+const landminesJsPlugins = landmines.jsPlugins.filter(
   (plugin) => plugin.name === 'landmines'
 )
 
-if (landminesTestingJsPlugins.length === 0) {
+if (landminesJsPlugins.length === 0) {
   throw new Error('ultracite/oxlint/landmines is missing the landmines plugin')
 }
 
@@ -17,26 +17,37 @@ export const landminesTestingFiles = [
   '**/vitest.config.*',
 ] as const
 
-export const landminesTestingRules = Object.fromEntries(
-  Object.entries(pluginRulesAtError('landmines/', landmines.rules)).filter(
-    ([rule]) =>
-      rule === 'landmines/no-fixed-sleep' ||
-      rule === 'landmines/no-flake-masking' ||
-      rule === 'landmines/no-unsignaled-poll'
-  )
-)
+const presetRules = pluginRulesAtError('landmines/', landmines.rules)
 
-if (Object.keys(landminesTestingRules).length !== 3) {
-  throw new Error(
-    'ultracite/oxlint/landmines is missing the landmines testing rules'
+const pickRules = (names: readonly string[]) =>
+  Object.fromEntries(
+    names.map((name) => {
+      const severity = presetRules[name]
+
+      if (severity === undefined) {
+        throw new Error(`ultracite/oxlint/landmines is missing ${name}`)
+      }
+
+      return [name, severity] as const
+    })
   )
-}
+
+export const landminesTestingRules = pickRules([
+  'landmines/no-fixed-sleep',
+  'landmines/no-flake-masking',
+  'landmines/no-imported-mutation',
+  'landmines/no-shared-signal',
+  'landmines/no-unsignaled-poll',
+  'landmines/strict-msw',
+])
 
 export default defineConfig({
+  jsPlugins: [...landminesJsPlugins],
+  rules: pickRules(['landmines/no-silent-catch']),
   overrides: [
     {
       files: [...landminesTestingFiles],
-      jsPlugins: [...landminesTestingJsPlugins],
+      jsPlugins: [...landminesJsPlugins],
       rules: landminesTestingRules,
     },
   ],

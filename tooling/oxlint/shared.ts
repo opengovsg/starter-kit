@@ -12,6 +12,7 @@ export default defineConfig({
   jsPlugins: acmeJsPlugins,
   options: {
     typeAware: true,
+    denyWarnings: true,
     reportUnusedDisableDirectives: 'error',
   },
   ignorePatterns: [

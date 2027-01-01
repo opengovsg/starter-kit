@@ -46,7 +46,7 @@ describe('auth sessions', () => {
   it('sets an HttpOnly, SameSite=Lax session cookie', async () => {
     const { setCookie } = await signIn()
 
-    expect(setCookie.startsWith('auth.session-token=')).toBeTruthy()
+    expect(setCookie.startsWith('auth.session-token=')).toBe(true)
     expect(setCookie).toContain('HttpOnly')
     expect(setCookie).toContain('SameSite=Lax')
   })
