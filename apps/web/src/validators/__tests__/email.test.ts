@@ -16,6 +16,6 @@ describe('.gov.sg email validation', () => {
     ['gov.sg as a subdomain', 'user@gov.sg.evil.com'],
     ['non-gov domain', 'user@gmail.com'],
   ])('should reject %s', (_, input) => {
-    expect(govEmailSchema.safeParse(input).success).toBeFalsy()
+    expect(govEmailSchema.safeParse(input).success).toBe(false)
   })
 })
